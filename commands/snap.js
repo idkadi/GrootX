@@ -129,6 +129,7 @@ async function execute(source) {
 
   active.add(userId);
   let handedOff = false;
+  let itemsConsumed = false;
 
   try {
     const db = await connectDB();
@@ -244,7 +245,7 @@ async function execute(source) {
       .setImage('attachment://snap-choices.png')
       .setFooter({
         text:
-          '60 seconds to choose • Items consumed only after a successful claim'
+          '60 seconds to choose • Items spent upfront, even if you skip the claim'
       });
 
     const row = new ActionRowBuilder().addComponents(
@@ -255,6 +256,31 @@ async function execute(source) {
           .setStyle(ButtonStyle.Primary)
       )
     );
+
+    // Spend the full cost atomically BEFORE revealing any choices.
+    // Skipping the claim, timing out, or restarting cannot give a free reroll.
+    // Prepare images first so image failures do not consume any items.
+    const costFilter = { userId };
+    const decrement = {};
+
+    for (const item of ITEMS) {
+      costFilter[`items.${item}`] = { $gte: 1 };
+      decrement[`items.${item}`] = -1;
+    }
+
+    const spent = await inventory.updateOne(
+      costFilter,
+      { $inc: decrement }
+    );
+
+    if (!spent.modifiedCount) {
+      return await reply(
+        '❌ You no longer have a Gauntlet and all six Infinity Stones. ' +
+        'No new Snap was started.'
+      );
+    }
+
+    itemsConsumed = true;
 
     const sent = await reply({
       embeds: [embed],
@@ -326,29 +352,10 @@ async function execute(source) {
 
           session = db.client.startSession();
 
-          // Item consumption and card creation succeed together.
+          // This Snap was already paid for before its choices were shown.
+          // Only award the selected card here; never charge a second time.
           await session.withTransaction(async () => {
             reward = null;
-
-            const filter = { userId };
-            const decrement = {};
-
-            for (const item of ITEMS) {
-              filter[`items.${item}`] = { $gte: 1 };
-              decrement[`items.${item}`] = -1;
-            }
-
-            const spent = await inventory.updateOne(
-              filter,
-              { $inc: decrement },
-              { session }
-            );
-
-            if (!spent.modifiedCount) {
-              throw new Error(
-                'You no longer have a Gauntlet and all six stones.'
-              );
-            }
 
             const code = await uniqueCode(collection, session);
 
@@ -424,8 +431,8 @@ async function execute(source) {
 
           await msg.edit({
             content:
-              '❌ Snap could not complete. Your items were not consumed. ' +
-              'Please try again.',
+              '❌ Snap could not save your card. Your Gauntlet and six stones ' +
+              'were already spent when this Snap started. Contact the bot owner.',
             embeds: [],
             components: [],
             attachments: []
@@ -451,7 +458,8 @@ async function execute(source) {
 
       void msg.edit({
         content:
-          '⌛ Snap expired. Your Gauntlet and stones were not consumed.',
+          '⌛ Snap expired without a claim. Your Gauntlet and six stones ' +
+          'were already spent when this Snap started.',
         components: []
       }).catch(() => {});
     });
@@ -461,8 +469,11 @@ async function execute(source) {
     console.error('[SNAP]', error);
 
     await reply(
-      '❌ Snap could not load its card images. Your items were not consumed. ' +
-      'Check the bot logs and try again.'
+      itemsConsumed
+        ? '❌ Snap could not finish. Your Gauntlet and six stones were ' +
+          'already spent. Check the bot logs before trying again.'
+        : '❌ Snap could not load its card images. Your items were not consumed. ' +
+          'Check the bot logs and try again.'
     ).catch(() => {});
   } finally {
     if (!handedOff) {
