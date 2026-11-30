@@ -23,8 +23,11 @@ const SEASON_EMOJIS = [
 const isHalloween = (card, entry = {}) =>
   (entry.event || card.event) === "halloween2026";
 
+const isWinter = (card, entry = {}) =>
+  (entry.event || card.event) === "winter2026";
+
 const cardEmoji = (card, entry) =>
-  isHalloween(card, entry) ? "🎃" : getTierEmoji(card.tier);
+  isWinter(card, entry) ? "❄️" : isHalloween(card, entry) ? "🎃" : getTierEmoji(card.tier);
 
 function getTierEmoji(tier) {
   switch (String(tier || "").toLowerCase()) {
@@ -78,7 +81,8 @@ module.exports = {
         .addChoices(
           { name: "Season 0", value: "0" },
           { name: "Season 1", value: "1" },
-          { name: "Halloween", value: "halloween" }
+          { name: "Halloween", value: "halloween" },
+          { name: "Winter", value: "winter" }
         )
     )
     .addStringOption(option =>
@@ -170,6 +174,10 @@ module.exports = {
         seasonFilter = "halloween";
       }
 
+      if (args.some(argument => ["winter", "winter2026"].includes(argument.toLowerCase()))) {
+        seasonFilter = "winter";
+      }
+
       const imageCache = new Map();
 
       if (args[0]) {
@@ -213,6 +221,10 @@ module.exports = {
           if (!card) return false;
 
           const season = getSeason(entry);
+
+          if (seasonFilter === "winter" && !isWinter(card, entry)) {
+            return false;
+          }
 
           if (
             seasonFilter === "halloween" &&
@@ -328,6 +340,10 @@ module.exports = {
             if (!card) return "❌ Unknown Card";
 
             const season = getSeason(entry);
+
+          if (seasonFilter === "winter" && !isWinter(card, entry)) {
+            return false;
+          }
             const savedTag =
               userTags[String(entry.code).toLowerCase()];
 
@@ -359,6 +375,10 @@ module.exports = {
 
         if (seasonFilter === "halloween") {
           filterText = "Halloween 2026";
+        }
+
+        if (seasonFilter === "winter") {
+          filterText = "Winter 2026";
         }
 
         if (tierFilter) {
@@ -578,6 +598,12 @@ module.exports = {
               value: "halloween",
               emoji: "🎃",
               default: seasonFilter === "halloween"
+            },
+            {
+              label: "Winter 2026",
+              value: "winter",
+              emoji: "❄️",
+              default: seasonFilter === "winter"
             }
           ]);
 
