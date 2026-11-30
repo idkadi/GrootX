@@ -8587,7 +8587,7 @@ module.exports = [
 
 {
   id: 944,
-  name: "Winter Solider",
+  name: "Winter Soldier",
   aka: [],
   appearance: "Winter 2026",
   tier: "legendary",
@@ -8857,7 +8857,7 @@ module.exports = [
 
 {
   id: 971,
-  name: "Rouge",
+  name: "Rogue",
   aka: [],
   appearance: "Winter 2026",
   tier: "legendary",
@@ -8867,7 +8867,7 @@ module.exports = [
 
 {
   id: 972,
-  name: "Rouge",
+  name: "Rogue",
   aka: [],
   appearance: "Winter 2026",
   tier: "legendary",
