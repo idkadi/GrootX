@@ -56,7 +56,7 @@ module.exports = {
     .addStringOption(option =>
       option
         .setName("name")
-        .setDescription("Exact series name, including Halloween 26")
+        .setDescription("Exact series name, including Winter 26 or Halloween 26")
         .setRequired(true)
     )
     .addIntegerOption(option =>
@@ -123,23 +123,26 @@ module.exports = {
           "❌ Provide a series name.\n" +
           "`!series Iron Man`\n" +
           "`!series Iron Man s:0`\n" +
+          "`!series Winter 26`\n" +
           "`!series Halloween 26`\n" +
           "`/series name:Halloween 26`"
         );
       }
 
-      // Halloween is one standalone series, always in S1.
-      const halloween = query === "halloween 26";
-      const event = halloween ? "halloween2026" : "";
-
-      if (halloween) season = 1;
+      // Event collections are standalone S1 series.
+      const eventQuery = query.replace(/[^a-z0-9]/g, "");
+      const halloween = ["halloween", "halloween26", "halloween2026"].includes(eventQuery);
+      const winter = ["winter", "winter26", "winter2026"].includes(eventQuery);
+      const event = winter ? "winter2026" : halloween ? "halloween2026" : "";
+      const eventName = winter ? "Winter 26" : halloween ? "Halloween 26" : "";
+      if (event) season = 1;
 
       const catalog = season === 0 ? season0Cards : season1Cards;
 
       const seriesCards = catalog
         .filter(card => {
-          if (halloween) {
-            return clean(card.event) === "halloween2026";
+          if (event) {
+            return clean(card.event) === event;
           }
 
           return (
@@ -153,14 +156,14 @@ module.exports = {
 
       if (!seriesCards.length) {
         return await reply(
-          halloween
-            ? "❌ No Halloween 26 cards were found in the S1 catalog."
+          event
+            ? `❌ No ${eventName} cards were found in the S1 catalog.`
             : `❌ Series not found in Season ${season}. Use the exact series name.`
         );
       }
 
-      const seriesName = halloween
-        ? "Halloween 26"
+      const seriesName = event
+        ? eventName
         : seriesCards[0].appearance || seriesCards[0].show || "Unknown";
 
       const seasonEmoji = SEASON_EMOJIS[season];
@@ -310,7 +313,7 @@ module.exports = {
       function baseEmbed() {
         return new EmbedBuilder()
           .setColor(
-            halloween ? 0xf28c28 : completed() ? 0x57f287 : 0x00aeff
+            winter ? 0x80dfff : halloween ? 0xf28c28 : completed() ? 0x57f287 : 0x00aeff
           )
           .addFields(
             {
@@ -353,7 +356,7 @@ module.exports = {
           embed
             .setTitle(
               clip(
-                `📘 ${seasonEmoji} ${halloween ? "🎃 " : ""}${seriesName}`,
+                `📘 ${seasonEmoji} ${winter ? "❄️ " : halloween ? "🎃 " : ""}${seriesName}`,
                 256
               )
             )

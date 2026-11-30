@@ -38,6 +38,9 @@ const appearance = card =>
 const halloween = card =>
   card.event === "halloween2026";
 
+const winter = card => card.event === "winter2026";
+const eventLabel = card => winter(card) ? "❄️ Winter 26" : halloween(card) ? "🎃 Halloween" : null;
+
 const colors = {
   common: 0xcd7f32,
   uncommon: 0xc0c0c0,
@@ -202,9 +205,7 @@ async function execute(message, args = []) {
                 `**${page * pageSize + index + 1}. ` +
                 `${card.name}** • ${appearance(card)}\n` +
                 `└ ${
-                  halloween(card)
-                    ? "🎃 Halloween"
-                    : card.tier || "Unknown"
+                  eventLabel(card) || card.tier || "Unknown"
                 } • ${availableSeasons}`
               );
             })
@@ -228,9 +229,7 @@ async function execute(message, args = []) {
               description: (
                 `${appearance(card)} • ` +
                 `${
-                  halloween(card)
-                    ? "Halloween"
-                    : card.tier || "Unknown"
+                  eventLabel(card) || card.tier || "Unknown"
                 }`
               ).slice(0, 100),
               value: String(page * pageSize + index)
@@ -271,7 +270,7 @@ async function execute(message, args = []) {
           season
         };
 
-        const buffer = halloween(card)
+        const buffer = (halloween(card) || winter(card))
           ? await renderCard(
               data,
               "?",
@@ -293,7 +292,9 @@ async function execute(message, args = []) {
 
       const embed = new EmbedBuilder()
         .setColor(
-          halloween(card)
+          winter(card)
+            ? 0x80dfff
+            : halloween(card)
             ? 0xff8c00
             : colors[String(card.tier).toLowerCase()] ||
               0xffffff
@@ -314,9 +315,7 @@ async function execute(message, args = []) {
           },
           {
             name: "⭐ Tier",
-            value: halloween(card)
-              ? "🎃 Halloween"
-              : String(card.tier || "Unknown"),
+            value: eventLabel(card) || String(card.tier || "Unknown"),
             inline: true
           },
           {
