@@ -8403,6 +8403,545 @@ module.exports = [
   rawImage: "raw/presidentloki.png"
 },
 
+{
+  id: 926,
+  name: "Night Crawler",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/nightcrawler26.png",
+  event: "winter2026"
+},
+
+{
+  id: 927,
+  name: "Baby Groot",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/groot26.png",
+  event: "winter2026"
+},
+
+{
+  id: 928,
+  name: "Amazing Spider-man",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/amazingspiderman.png",
+  event: "winter2026"
+},
+
+{
+  id: 929,
+  name: "Tony Stark",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/tonystark26.png",
+  event: "winter2026"
+},
+
+{
+  id: 930,
+  name: "Groot",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/adultgroot26.png",
+  event: "winter2026"
+},
+
+{
+  id: 931,
+  name: "Deadpool",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/deadpool26.png",
+  event: "winter2026"
+},
+
+{
+  id: 932,
+  name: "Clint Barton",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/clint26.png",
+  event: "winter2026"
+},
+
+{
+  id: 933,
+  name: "Cyclops",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/cyclops26.png",
+  event: "winter2026"
+},
+
+{
+  id: 934,
+  name: "Doctor Strange",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/docstrange26.png",
+  event: "winter2026"
+},
+
+{
+  id: 935,
+  name: "Daredevil",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/daredevil26.png",
+  event: "winter2026"
+},
+
+{
+  id: 936,
+  name: "Ice Man",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/iceman26.png",
+  event: "winter2026"
+},
+
+{
+  id: 937,
+  name: "Santron",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/santron26.png",
+  event: "winter2026"
+},
+
+{
+  id: 938,
+  name: "Groot (Rivals)",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/grootrivals26.png",
+  event: "winter2026"
+},
+
+{
+  id: 939,
+  name: "Captain America",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/captainamerica26.png",
+  event: "winter2026"
+},
+
+{
+  id: 940,
+  name: "Punisher",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/punisher26.png",
+  event: "winter2026"
+},
+
+{
+  id: 941,
+  name: "Wolverine",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/wolverine26.png",
+  event: "winter2026"
+},
+
+{
+  id: 942,
+  name: "Deadpool",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/deadpoolcomic26.png",
+  event: "winter2026"
+},
+
+
+
+{
+  id: 943,
+  name: "The Watcher",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/thewatcher26.png",
+  event: "winter2026"
+},
+
+{
+  id: 944,
+  name: "Winter Solider",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/wintersolider26.png",
+  event: "winter2026"
+},
+
+{
+  id: 945,
+  name: "Thor",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/thor26.png",
+  event: "winter2026"
+},
+{
+  id: 946,
+  name: "Spider-Man",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/spidermanverse26.png",
+  event: "winter2026"
+},
+{
+  id: 947,
+  name: "Gwen Stacy",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/gwenstacy26.png",
+  event: "winter2026"
+},
+
+{
+  id: 948,
+  name: "Miles Morales",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/miles26.png",
+  event: "winter2026"
+},
+
+{
+  id: 949,
+  name: "Spider-Man",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/spidermancomic.png",
+  event: "winter2026"
+},
+
+{
+  id: 950,
+  name: "Tony Stark",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/tonystarkwi.png",
+  event: "winter2026"
+},
+
+{
+  id: 951,
+  name: "Iron Fist",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/ironfist26.png",
+  event: "winter2026"
+},
+
+{
+  id: 952,
+  name: "Kate Bishop",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/kate26.png",
+  event: "winter2026"
+},
+
+{
+  id: 953,
+  name: "Luke Cage",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/lukecage26.png",
+  event: "winter2026"
+},
+
+{
+  id: 954,
+  name: "Santa doom",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/santadoom26.png",
+  event: "winter2026"
+},
+
+{
+  id: 955,
+  name: "Kitty Pryde",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/kitty26.png",
+  event: "winter2026"
+},
+
+{
+  id: 956,
+  name: "Spider-man",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/spiderman.png",
+  event: "winter2026"
+},
+
+{
+  id: 957,
+  name: "Black Widow",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/blackwidow26.png",
+  event: "winter2026"
+},
+
+
+
+{
+  id: 958,
+  name: "Justin Hammer",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/justin26.png",
+  event: "winter2026"
+},
+
+{
+  id: 959,
+  name: "Thor",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/thorchristmas26.png",
+  event: "winter2026"
+},
+
+{
+  id: 960,
+  name: "Elektra",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/elektra26.png",
+  event: "winter2026"
+},
+
+{
+  id: 961,
+  name: "Red Guardian",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/redguardian26.png",
+  event: "winter2026"
+},
+
+{
+  id: 962,
+  name: "Black Cat",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/blackcat26.png",
+  event: "winter2026"
+},
+
+{
+  id: 963,
+  name: "Darkstar",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/darkstar26.png",
+  event: "winter2026"
+},
+
+{
+  id: 964,
+  name: "Crimson Dynamo",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/crimsondynamo26.png",
+  event: "winter2026"
+},
+
+{
+  id: 965,
+  name: "Ursa Major",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/ursamajor26.png",
+  event: "winter2026"
+},
+
+{
+  id: 966,
+  name: "Santa Claus",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/santa26.png",
+  event: "winter2026"
+},
+
+{
+  id: 967,
+  name: "White Widow",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/whitewidow26.png",
+  event: "winter2026"
+},
+
+{
+  id: 968,
+  name: "Emma Frost",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/emmafrost26.png",
+  event: "winter2026"
+},
+
+{
+  id: 969,
+  name: "Winter Soldier",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/wintersolidercomic.png",
+  event: "winter2026"
+},
+
+{
+  id: 970,
+  name: "Drax & Mantis",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/draxmantis.png",
+  event: "winter2026"
+},
+
+{
+  id: 971,
+  name: "Rouge",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/rouge26.png",
+  event: "winter2026"
+},
+
+{
+  id: 972,
+  name: "Rouge",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/rougee26.png",
+  event: "winter2026"
+},
+
+{
+  id: 973,
+  name: "Spider-Gwen",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/spidergwen26.png",
+  event: "winter2026"
+},
+
+{
+  id: 974,
+  name: "Jean Grey",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/jeangrey26.png",
+  event: "winter2026"
+},
+
+{
+  id: 975,
+  name: "Spider-boy",
+  aka: [],
+  appearance: "Winter 2026",
+  tier: "legendary",
+  rawImage: "raw/winter/spiderboy26.png",
+  event: "winter2026"
+},
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

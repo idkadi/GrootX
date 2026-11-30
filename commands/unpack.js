@@ -13,6 +13,13 @@ const renderCard = require('../utils/renderCard');
 // Add future packs here.
 // Owned packs remain openable after their event ends.
 const PACKS = {
+  winter26: {
+    name: 'Winter 26', inventoryKey: 'winter_pack', season: 1,
+    event: 'winter2026', color: 0x80dfff,
+    emoji: '<:winterpack:1576908078798864494>',
+    aliases: ['winter', 'winter pack', 'winter26', 'winter 26', 'winter2026', 'winter 2026'],
+    getCards: () => season1.filter(card => card.event === 'winter2026')
+  },
   halloween26: {
     name: 'Halloween 26',
     inventoryKey: 'halloween_pack',
@@ -135,8 +142,7 @@ async function execute(source, args = []) {
   if (!pack) {
     return reply({
       content:
-        '📦 Use `unpack halloween 26` or ' +
-        '`/unpack pack:Halloween 26` to open one pack.'
+        '📦 Use `!unpack winter` or `/unpack pack:Winter 26`. Owned Halloween packs can still be opened with `!unpack halloween`.'
     });
   }
 

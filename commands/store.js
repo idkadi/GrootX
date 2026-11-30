@@ -3,13 +3,13 @@ const {
   SlashCommandBuilder
 } = require("discord.js");
 
-const HALLOWEEN_PACK_COST = 3000;
+const WINTER_PACK_COST = 3000;
 
 const COIN = "<:grootcoin:1504742213110861834>";
 const CHIP = "<:chipslogo:1519287944421048320>";
 const VIBRANIUM = "<:vibranium:1558406389284741150>";
-const PACK = "<:halloweenpack:1555956375979425963>";
-const CANDY = "<:grootcandy:1555950722816675870>";
+const PACK = "<:winterpack:1576908078798864494>";
+const GROOTCANE = "<:grootcane:1576907932975628389>";
 
 async function execute(message) {
   const isSlash =
@@ -21,10 +21,10 @@ async function execute(message) {
   }
 
   const embed = new EmbedBuilder()
-    .setColor(0xff8c00)
+    .setColor(0x80dfff)
     .setTitle("🛒 GrootX Store")
     .setDescription(
-      "Buy items with coins, chips or candy. Craft weapons with Vibranium."
+      "Buy items with coins, chips or Grootcanes. Craft weapons with Vibranium."
     )
     .addFields(
       {
@@ -43,16 +43,18 @@ async function execute(message) {
         name: `${CHIP} Ultron Chip Shop`,
         value:
           "🌌 **Extra Drop — 1 Chip**\n" +
-          "One extra drop.\n\n" +
+          "Drop once while on cooldown; your timer stays unchanged.\n\n" +
           "⚡ **Extra Grab — 1 Chip**\n" +
-          "Reset your grab cooldown once."
+          "Claim once while on cooldown; your timer stays unchanged."
       },
       {
-        name: "🎃 Halloween Shop",
+        name: "❄️ Winter Shop",
         value:
-          `${PACK} **Halloween Card Pack — ` +
-          `${HALLOWEEN_PACK_COST.toLocaleString()} ${CANDY}**\n` +
-          "Stored in your inventory as a Halloween Card Pack."
+          `${PACK} **Winter Card Pack — ` +
+          `${WINTER_PACK_COST.toLocaleString()} ${GROOTCANE}**\n` +
+          "Stored in your inventory as a Winter Card Pack.\n" +
+          (Date.now() >= Date.parse("2026-12-01T00:00:00+05:30") && Date.now() < Date.parse("2027-01-01T00:00:00+05:30")
+            ? "Available now through December." : "Available during December 2026 (IST).")
       },
       {
         name: `${VIBRANIUM} Weapon Crafting`,
@@ -81,14 +83,14 @@ async function execute(message) {
         value:
           "`!buy extra drop`\n" +
           "`!buy extra drop 5`\n" +
-          "`!buy halloween pack 2`\n" +
+          "`!buy winter pack 2`\n" +
           "`!craft shield`\n" +
           "`!craft mjolnir 2`\n" +
           "`/craft weapon:Web Shooter batches:2`\n" 
       }
     )
     .setFooter({
-      text: "GrootX Store • Coins / Ultron Chips / Groot Candy / Vibranium"
+      text: "GrootX Store • Coins / Ultron Chips / Grootcanes / Vibranium"
     })
     .setTimestamp();
 
@@ -110,7 +112,7 @@ module.exports = {
   data: new SlashCommandBuilder()
     .setName("store")
     .setDescription(
-      "Browse items, Halloween packs and Vibranium weapon crafting."
+      "Browse items, Winter packs and Vibranium weapon crafting."
     ),
 
   execute,

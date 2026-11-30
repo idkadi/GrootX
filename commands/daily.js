@@ -1,152 +1,67 @@
-const {
-  EmbedBuilder,
-  SlashCommandBuilder
-} = require("discord.js");
-
+const { EmbedBuilder, SlashCommandBuilder } = require("discord.js");
 const connectDB = require("../database");
+const COOLDOWN = 24 * 60 * 60 * 1000;
+const START = Date.parse("2026-12-01T00:00:00+05:30");
+const END = Date.parse("2027-01-01T00:00:00+05:30");
+const timestamp = value => value == null ? 0 : Number(new Date(value));
 
-const COIN_EMOJI = "<:grootcoin:1504742213110861834>";
-const CANDY_EMOJI = "<:grootcandy:1555950722816675870>";
-
-const HALLOWEEN_START = Date.parse(
-  "2026-10-03T00:00:00+05:30"
-);
-
-const HALLOWEEN_END = Date.parse(
-  "2026-11-01T00:00:00+05:30"
-);
-
-module.exports = {
-  name: "daily",
-  aliases: ["dai"],
-
-  data: new SlashCommandBuilder()
-    .setName("daily")
-    .setDescription("Claim your daily coins and Halloween candy."),
-
-  async execute(message) {
-    const isSlash =
-      typeof message.isChatInputCommand === "function" &&
-      message.isChatInputCommand();
-
-    const user = isSlash
-      ? message.user
-      : message.author;
-
-    if (isSlash && !message.deferred && !message.replied) {
-      await message.deferReply();
-    }
-
-    const reply = payload =>
-      isSlash
-        ? message.editReply(payload)
-        : message.reply(payload);
-
+async function execute(message) {
+  const slash = typeof message.isChatInputCommand === "function" && message.isChatInputCommand();
+  const userId = (slash ? message.user : message.author).id;
+  if (slash && !message.deferred && !message.replied) await message.deferReply();
+  const reply = payload => {
+    if (typeof payload === "string") payload = { content: payload };
+    return slash ? message.editReply(payload) : message.reply(payload);
+  };
+  let session;
+  let committed = false;
+  let result;
+  try {
     const db = await connectDB();
-
-    const balancesCol = db.collection("balances");
-    const dailyCol = db.collection("daily");
-    const inventoryCol = db.collection("inventory");
-
-    const userId = user.id;
-    const now = Date.now();
-    const cooldown = 24 * 60 * 60 * 1000;
-
-    const dailyDoc = await dailyCol.findOne({ userId });
-    const lastClaim = dailyDoc?.timestamp || 0;
-    const timeLeft = cooldown - (now - lastClaim);
-
-    if (timeLeft > 0) {
-      const hours = Math.floor(
-        timeLeft / (1000 * 60 * 60)
-      );
-
-      const minutes = Math.floor(
-        (timeLeft % (1000 * 60 * 60)) /
-        (1000 * 60)
-      );
-
-      return reply(
-        `⏰ You already claimed your daily reward.\n` +
-        `Come back in ${hours}h ${minutes}m.`
-      );
-    }
-
-    const reward = 500;
-
-    const halloweenActive =
-      now >= HALLOWEEN_START &&
-      now < HALLOWEEN_END;
-
-    const candyReward = halloweenActive ? 250 : 0;
-
-    // Increment coins without overwriting other rewards.
-    await balancesCol.updateOne(
-      { userId },
-      {
-        $inc: {
-          coins: reward
-        }
-      },
-      { upsert: true }
-    );
-
-    // Candy is stored in inventory.
-    if (candyReward > 0) {
-      await inventoryCol.updateOne(
-        { userId },
-        {
-          $inc: {
-            "items.groot_candy": candyReward
-          }
-        },
-        { upsert: true }
-      );
-    }
-
-    await dailyCol.updateOne(
-      { userId },
-      {
-        $set: {
-          timestamp: now
-        }
-      },
-      { upsert: true }
-    );
-
-    const balanceDoc = await balancesCol.findOne({
-      userId
+    session = db.client.startSession();
+    await session.withTransaction(async () => {
+      const now = Date.now();
+      const winterActive = now >= START && now < END;
+      const rewards = db.collection("daily");
+      const filter = { userId };
+      const previous = await rewards.findOne(filter, { session });
+      
+      const lastClaim = timestamp(previous?.timestamp);
+      const remaining = lastClaim + COOLDOWN - now;
+      if (remaining > 0) {
+        const error = new Error(`⏰ Your daily reward is ready <t:${Math.ceil((lastClaim + COOLDOWN) / 1000)}:R>.`);
+        error.code = "COOLDOWN";
+        throw error;
+      }
+      // Timestamp and rewards commit together. Concurrent requests retry and see the cooldown.
+      await rewards.updateOne({ ...filter, _id: previous?._id ?? `daily:${userId}` }, { $set: { timestamp: now, expiresAt: now + COOLDOWN, notified: false } }, { upsert: true, session });
+      await db.collection("balances").updateOne({ userId }, { $inc: { coins: 500 } }, { upsert: true, session });
+      if (winterActive) {
+        await db.collection("inventory").updateOne({ userId }, { $inc: { "items.grootcane": 250  } }, { upsert: true, session });
+      }
+      const balance = await db.collection("balances").findOne({ userId }, { session });
+      const lines = ["<:grootcoin:1504742213110861834> You received **500 Coins!**"];
+      if (winterActive) {
+        lines.push("<:grootcane:1576907932975628389> You received **250 Grootcanes!**");
+        
+      }
+      result = { embeds: [new EmbedBuilder().setColor(winterActive ? 0x80dfff : 0xffd700)
+        .setTitle("🎁 Daily Reward Claimed!").setDescription(lines.join("\n"))
+        .addFields({ name: "💰 New Balance", value: `${balance?.coins ?? 500} Coins` })
+        .setFooter({ text: "Come back tomorrow for more!" }).setTimestamp()] };
     });
-
-    const newBalance = balanceDoc.coins;
-
-    const rewardLines = [
-      `${COIN_EMOJI} You received **${reward} Coins!**`
-    ];
-
-    if (candyReward > 0) {
-      rewardLines.push(
-        `${CANDY_EMOJI} You received **${candyReward} Groot Candy!**`
-      );
-    }
-
-    const embed = new EmbedBuilder()
-      .setColor(halloweenActive ? 0xff8c00 : 0xffd700)
-      .setTitle("🎁 Daily Reward Claimed!")
-      .setDescription(rewardLines.join("\n"))
-      .addFields({
-        name: "💰 New Balance",
-        value: `${newBalance} Coins`
-      })
-      .setFooter({
-        text: "Come back tomorrow for more!"
-      })
-      .setTimestamp();
-
-    await reply({
-      embeds: [embed]
-    });
+    committed = true;
+    return await reply(result);
+  } catch (error) {
+    if (error.code === "COOLDOWN") return reply(error.message);
+    console.error("[Daily]", error);
+    return reply(committed ? "✅ Your reward was saved, but its confirmation could not be sent." : "❌ Could not claim your reward. Please try again.").catch(() => {});
+  } finally {
+    if (session) await session.endSession().catch(() => {});
   }
+}
+module.exports = {
+  name: "daily", aliases: ["dai"],
+  data: new SlashCommandBuilder().setName("daily").setDescription("Claim your daily coins and seasonal winter rewards."),
+  execute, executeSlash: execute
 };
-
-module.exports.executeSlash = module.exports.execute;

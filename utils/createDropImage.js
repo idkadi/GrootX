@@ -63,14 +63,15 @@ async function createDropImage(cards) {
       await renderCard(
         {
           ...card,
-          season: SEASON
+          season: card.season ?? SEASON
         },
 
         card.serial ??
         "?",
 
         {
-          season: SEASON
+          season: card.season ?? SEASON,
+          ...(card.event ? { event: card.event } : {})
         }
       );
 

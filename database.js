@@ -16,6 +16,11 @@ async function connectDB() {
 
     db = client.db("grootx");
 
+    // Expose the MongoClient for transactional rewards and pack purchases.
+    if (!db.client?.startSession) {
+      Object.defineProperty(db, "client", { value: client });
+    }
+
     console.log("✅ MongoDB Connected");
 
   }

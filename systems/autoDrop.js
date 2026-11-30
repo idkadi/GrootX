@@ -15,21 +15,21 @@ const connectDB = require('../database');
 
 const SEASON = 1;
 const AUTO_DROP_INTERVAL = 90 * 60 * 1000;
-const HALLOWEEN_EVENT = 'halloween2026';
+const WINTER_EVENT = 'winter2026';
 
 const START = Date.parse(
-  '2026-10-03T00:00:00+05:30'
+  '2026-12-01T00:00:00+05:30'
 );
 
 const END = Date.parse(
-  '2026-11-01T00:00:00+05:30'
+  '2027-01-01T00:00:00+05:30'
 );
 
-const CANDY =
-  '<:grootcandy:1555950722816675870>';
+const GROOTCANE =
+  '<:grootcane:1576907932975628389>';
 
 const runningClients = new WeakMap();
-const claimLocks = new Set();
+const claimLocks = globalThis[Symbol.for("grootx.claimLocks")] ??= new Set();
 
 const activeEvent = (now = Date.now()) =>
   now >= START && now < END;
@@ -37,8 +37,8 @@ const activeEvent = (now = Date.now()) =>
 const tierOf = card =>
   String(card.tier || '').trim().toLowerCase();
 
-const isHalloween = card =>
-  card.event === HALLOWEEN_EVENT;
+const isWinter = card =>
+  card.event === WINTER_EVENT;
 
 const idOf = card => Number(card.id);
 
@@ -46,7 +46,7 @@ const seriesOf = card =>
   String(card.show || card.appearance || '').trim();
 
 function emoji(card) {
-  if (card.event) return '🎃';
+  if (card.event) return '❄️';
 
   return {
     common: '<:common:1504510702956839033>',
@@ -72,13 +72,13 @@ function usableCards() {
   );
 }
 
-function rollTier(halloweenAvailable) {
+function rollTier(winterAvailable) {
   const chance = Math.random() * 100;
 
-  // During Halloween:
-  // Common 59.5%, Uncommon 27.5%, Rare 10%,
-  // Epic 2.2%, Legendary 0.3%, Halloween 0.5%.
-  const common = halloweenAvailable ? 59.5 : 60;
+  // During Winter:
+  // Common 57.5%, Uncommon 27.5%, Rare 10%,
+  // Epic 2.2%, Legendary 0.3%, Winter 2.5%.
+  const common = winterAvailable ? 57.5 : 60;
 
   if (chance < common) return 'common';
   if (chance < common + 27.5) return 'uncommon';
@@ -86,7 +86,7 @@ function rollTier(halloweenAvailable) {
   if (chance < common + 39.7) return 'epic';
   if (chance < common + 40) return 'legendary';
 
-  return 'halloween';
+  return 'winter';
 }
 
 function pickCards(available, recent) {
@@ -94,17 +94,17 @@ function pickCards(available, recent) {
     card => !card.event
   );
 
-  const halloween = activeEvent()
-    ? available.filter(isHalloween)
+  const winter = activeEvent()
+    ? available.filter(isWinter)
     : [];
 
   const selected = [];
 
   for (let index = 0; index < 3; index++) {
-    const rarity = rollTier(halloween.length > 0);
+    const rarity = rollTier(winter.length > 0);
 
-    const pool = rarity === 'halloween'
-      ? halloween
+    const pool = rarity === 'winter'
+      ? winter
       : regular.filter(
           card => tierOf(card) === rarity
         );
@@ -402,8 +402,8 @@ async function postDrop(
 
   const text =
     (
-      selected.some(isHalloween)
-        ? '🎃 **Halloween 26 Auto Drop!**'
+      selected.some(isWinter)
+        ? '❄️ **Winter 26 Auto Drop!**'
         : '🎴 **A New Season 1 Auto Drop!**'
     ) +
     '\n\n' +
@@ -412,7 +412,7 @@ async function postDrop(
       `**${card.name}** #${serials[index]}` +
       (
         card.event
-          ? ' • Halloween 26'
+          ? ' • Winter 26'
           : ' • S1'
       )
     ).join('\n');
@@ -530,7 +530,7 @@ async function postDrop(
 
       let code;
       let extra;
-      let candy;
+      let grootcane;
 
       await session.withTransaction(async () => {
         const now = Date.now();
@@ -558,7 +558,7 @@ async function postDrop(
 
         if (
           cooldown &&
-          now - cooldown.timestamp < duration
+          now < (cooldown.expiresAt ?? (Number(new Date(cooldown.timestamp)) + duration))
         ) {
           const spent = await inventory.updateOne(
             {
@@ -576,8 +576,7 @@ async function postDrop(
           if (!spent.modifiedCount) {
             const remaining = Math.ceil(
               (
-                duration -
-                (now - cooldown.timestamp)
+                (cooldown.expiresAt ?? (Number(new Date(cooldown.timestamp)) + duration)) - now
               ) / 1000
             );
 
@@ -612,14 +611,16 @@ async function postDrop(
           { session }
         );
 
-        await cooldowns.updateOne(
+        if (!extra) await cooldowns.updateOne(
           {
             type: 'pickup',
-            userId
+            userId,
+            _id: cooldown?._id ?? `pickup:${userId}`
           },
           {
             $set: {
               timestamp: now,
+              expiresAt: now + duration,
               notified: false
             }
           },
@@ -630,18 +631,18 @@ async function postDrop(
         );
 
         // Auto drops have no dropper.
-        // Candy goes to successful claimers instead.
-        candy =
-          activeEvent(now) && Math.random() < 0.15
-            ? randomInt(25, 101)
+        // Grootcane goes to successful claimers instead.
+        grootcane =
+          activeEvent(now) && Math.random() < 0.10
+            ? randomInt(30, 251)
             : 0;
 
-        if (candy) {
+        if (grootcane) {
           await inventory.updateOne(
             { userId },
             {
               $inc: {
-                'items.groot_candy': candy
+                'items.grootcane': grootcane
               }
             },
             {
@@ -678,7 +679,7 @@ async function postDrop(
         `• \`${code}\`` +
         (
           card.event
-            ? ' • Halloween 26'
+            ? ' • Winter 26'
             : ' • S1'
         ) +
         (
@@ -687,8 +688,8 @@ async function postDrop(
             : ''
         ) +
         (
-          candy
-            ? `\n${CANDY} Found **${candy} Groot Candy!**`
+          grootcane
+            ? `\n${GROOTCANE} Found **${grootcane} Grootcanes!**`
             : ''
         );
 
@@ -696,8 +697,8 @@ async function postDrop(
         content:
           `✅ Claimed **${card.name}** • \`${code}\`` +
           (
-            candy
-              ? `\n${CANDY} +${candy} Groot Candy`
+            grootcane
+              ? `\n${GROOTCANE} +${grootcane} Grootcanes`
               : ''
           )
       });
@@ -821,7 +822,7 @@ module.exports = client => {
   runningClients.set(client, control);
 
   console.log(
-    '[AutoDrop] S1/Halloween system started. Next drop in 90 minutes.'
+    '[AutoDrop] S1/Winter system started. Next drop in 90 minutes.'
   );
 
   return control;

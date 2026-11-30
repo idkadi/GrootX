@@ -27,20 +27,20 @@ module.exports = {
 
     const now = Date.now();
 
-    const halloweenActive =
-      now >= Date.parse("2026-10-03T00:00:00+05:30") &&
-      now < Date.parse("2026-11-01T00:00:00+05:30");
+    const winterActive =
+      now >= Date.parse("2026-12-01T00:00:00+05:30") &&
+      now < Date.parse("2027-01-01T00:00:00+05:30");
 
     const embed = new EmbedBuilder()
-      .setColor(halloweenActive ? 0xff8c00 : 0x00aeff)
+      .setColor(winterActive ? 0x80dfff : 0x00aeff)
       .setTitle("🗳️ Vote for GrootX")
       .setDescription(
         "Vote for GrootX on Top.gg and receive:\n\n" +
         "<:grootcoin:1504742213110861834> **700 Coins**\n" +
         "<:chipslogo:1519287944421048320> **1 Ultron Chip**\n" +
         (
-          halloweenActive
-            ? "<:grootcandy:1555950722816675870> **500 Groot Candy**\n"
+          winterActive
+            ? "<:grootcane:1576907932975628389> **400 Grootcanes**\n"
             : ""
         ) +
         "\nRewards are given after your vote is verified."

@@ -683,11 +683,9 @@ async function startReminderChecker(client) {
 
           cooldownTime = 24 * 60 * 60 * 1000;
         } else if (reminder.type === "weekly") {
-          cooldownDoc = await db
-            .collection("weekly")
-            .findOne({
-              userId: reminder.userId
-            });
+          cooldownDoc = await cooldownsCol.findOne({ type: "weekly", userId: reminder.userId });
+          const legacyWeekly = await db.collection("weekly").findOne({ userId: reminder.userId });
+          if (Number(new Date(legacyWeekly?.timestamp || 0)) > Number(new Date(cooldownDoc?.timestamp || 0))) cooldownDoc = legacyWeekly;
 
           cooldownTime = 7 * 24 * 60 * 60 * 1000;
         }
@@ -700,8 +698,11 @@ async function startReminderChecker(client) {
           continue;
         }
 
-        const ready =
-          now - cooldownDoc.timestamp >= cooldownTime;
+        if ((reminder.type === "drop" || reminder.type === "pickup") && cooldownDoc.expiresAt == null) {
+          const effect = await db.collection("stoneeffects").findOne({ userId: reminder.userId });
+          if (Number(new Date(effect?.timeUntil || 0)) > now) cooldownTime /= 2;
+        }
+        const ready = now >= (cooldownDoc.expiresAt ?? (Number(new Date(cooldownDoc.timestamp)) + cooldownTime));
 
         if (!ready) {
           continue;
@@ -717,21 +718,24 @@ async function startReminderChecker(client) {
           );
 
           if (
-            reminder.type === "daily" ||
-            reminder.type === "weekly"
+            reminder.type === "daily"
           ) {
             await db.collection(reminder.type)
               .updateOne(
-                { userId: reminder.userId },
+                { userId: reminder.userId, timestamp: cooldownDoc.timestamp },
                 {
                   $set: { notified: true }
                 }
               );
           } else {
+            if (reminder.type === "weekly") await db.collection("weekly").updateOne(
+              { userId: reminder.userId, timestamp: cooldownDoc.timestamp }, { $set: { notified: true } }
+            );
             await cooldownsCol.updateOne(
               {
                 userId: reminder.userId,
-                type: reminder.type
+                type: reminder.type,
+                timestamp: cooldownDoc.timestamp
               },
               {
                 $set: { notified: true }
@@ -1270,7 +1274,7 @@ async function startTopggWebhook(client) {
 
     const tierCards = cards.filter(
       card =>
-        String(card.tier || "").toLowerCase() ===
+        !card.event && String(card.tier || "").toLowerCase() ===
         String(tier || "").toLowerCase()
     );
 
@@ -1340,7 +1344,9 @@ async function startTopggWebhook(client) {
     };
   }
 
+  const activeVoteRewards = new Set();
   app.post("/topgg", async (req, res) => {
+    let lockedVoteUser = null;
     try {
       const vote = req.body;
 
@@ -1357,7 +1363,7 @@ async function startTopggWebhook(client) {
         return res.status(200).send("OK");
       }
 
-      const userId =
+      const rawUserId =
         vote.user ||
         vote.userId ||
         vote.discord_id ||
@@ -1365,11 +1371,16 @@ async function startTopggWebhook(client) {
         vote.data?.user?.platform_id ||
         vote.data?.user?.id;
 
-      if (!userId) {
+      if (!rawUserId) {
         return res.status(400).send(
           "Missing user id"
         );
       }
+
+      const userId = String(rawUserId);
+      if (activeVoteRewards.has(userId)) return res.status(503).send("Vote reward is processing; retry later");
+      activeVoteRewards.add(userId);
+      lockedVoteUser = userId;
 
       const db = await connectDB();
 
@@ -1383,7 +1394,7 @@ async function startTopggWebhook(client) {
       const now = Date.now();
 
       const voteCooldown =
-        11.5 * 60 * 60 * 1000;
+        12 * 60 * 60 * 1000;
 
       const existing = await cooldownsCol
         .findOne({
@@ -1528,16 +1539,16 @@ async function startTopggWebhook(client) {
       );
 
       // Candy is stored in inventory, matching drop/store commands.
-      const halloweenActive =
-        now >= Date.parse("2026-10-03T00:00:00+05:30") &&
-        now < Date.parse("2026-11-01T00:00:00+05:30");
+      const winterActive =
+        now >= Date.parse("2026-12-01T00:00:00+05:30") &&
+        now < Date.parse("2027-01-01T00:00:00+05:30");
 
-      const candyReward = halloweenActive ? 500 : 0;
+      const grootcaneReward = winterActive ? 400 : 0;
 
-      if (candyReward > 0) {
+      if (grootcaneReward > 0) {
         await db.collection("inventory").updateOne(
           { userId },
-          { $inc: { "items.groot_candy": candyReward } },
+          { $inc: { "items.grootcane": grootcaneReward } },
           { upsert: true }
         );
       }
@@ -1565,8 +1576,8 @@ async function startTopggWebhook(client) {
           `${COIN_EMOJI} **+700 Coins**\n` +
           `${CHIP_EMOJI} **+1 Ultron Chip**\n` +
           (
-            candyReward > 0
-              ? `<:grootcandy:1555950722816675870> **+${candyReward} Groot Candy**\n`
+            grootcaneReward > 0
+              ? `<:grootcane:1576907932975628389> **+${grootcaneReward} Grootcanes**\n`
               : ""
           ) +
           "\n" +
@@ -1596,6 +1607,8 @@ async function startTopggWebhook(client) {
       );
 
       return res.status(500).send("Error");
+    } finally {
+      if (lockedVoteUser) activeVoteRewards.delete(lockedVoteUser);
     }
   });
 

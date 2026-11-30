@@ -30,8 +30,8 @@ const storeItems = {
     currency: "coins",
     cost: 1500
   },
-  halloween_pack: {
-    currency: "candy",
+  winter_pack: {
+    currency: "grootcane",
     cost: 3000
   }
 };
@@ -39,12 +39,12 @@ const storeItems = {
 const currencies = {
   coins: "<:grootcoin:1504742213110861834> Coins",
   chips: "<:chipslogo:1519287944421048320> Ultron Chips",
-  candy: "<:grootcandy:1555950722816675870> Groot Candy"
+  grootcane: "<:grootcane:1576907932975628389> Grootcanes"
 };
 
 const itemName = item =>
-  item === "halloween_pack"
-    ? "Halloween Card Pack"
+  item === "winter_pack"
+    ? "Winter Card Pack"
     : item
         .split("_")
         .map(word => word[0].toUpperCase() + word.slice(1))
@@ -111,7 +111,7 @@ async function execute(message, args = []) {
       return reply(
         "❌ Choose a store item.\n" +
         "Example: `!buy extra drop 5` or " +
-        "`!buy halloween pack 2`."
+        "`!buy winter pack 2`."
       );
     }
 
@@ -123,6 +123,10 @@ async function execute(message, args = []) {
       return reply(
         "❌ Quantity must be a whole number from 1 to 1,000."
       );
+    }
+
+    if (item === "winter_pack" && !(Date.now() >= Date.parse("2026-12-01T00:00:00+05:30") && Date.now() < Date.parse("2027-01-01T00:00:00+05:30"))) {
+      return reply("❄️ Winter Packs can be purchased during December 2026 (IST).");
     }
 
     const { currency, cost } = storeItems[item];
@@ -140,17 +144,17 @@ async function execute(message, args = []) {
       await session.withTransaction(async () => {
         let paid;
 
-        if (currency === "candy") {
-          // Deduct candy and grant packs in the same document update.
+        if (currency === "grootcane") {
+          // Deduct grootcane and grant packs in the same document update.
           paid = await inventory.updateOne(
             {
               userId: user.id,
-              "items.groot_candy": { $gte: total }
+              "items.grootcane": { $gte: total }
             },
             {
               $inc: {
-                "items.groot_candy": -total,
-                "items.halloween_pack": quantity
+                "items.grootcane": -total,
+                "items.winter_pack": quantity
               }
             },
             { session }
@@ -247,7 +251,7 @@ async function execute(message, args = []) {
 
     const embed = new EmbedBuilder()
       .setColor(
-        currency === "candy" ? 0xff8c00 : 0x00ff99
+        currency === "grootcane" ? 0x80dfff : 0x00ff99
       )
       .setTitle("🛒 Purchase Successful")
       .setDescription(
@@ -294,7 +298,7 @@ module.exports = {
   data: new SlashCommandBuilder()
     .setName("buy")
     .setDescription(
-      "Buy store items with coins, chips, or candy."
+      "Buy store items with coins, chips, or grootcane."
     )
     .addStringOption(option =>
       option

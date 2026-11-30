@@ -1,11 +1,13 @@
 const cards = require("../data/season1");
 
 const SEASON = 1;
-const HALLOWEEN_EVENT = "halloween2026";
-const CANDY_EMOJI = "<:grootcandy:1555950722816675870>";
+const activeDroppers = new Set();
+const activeClaimers = globalThis[Symbol.for("grootx.claimLocks")] ??= new Set();
+const WINTER_EVENT = "winter2026";
+const GROOTCANE_EMOJI = "<:grootcane:1576907932975628389>";
 
-const HALLOWEEN_START = Date.parse("2026-10-03T00:00:00+05:30");
-const HALLOWEEN_END = Date.parse("2026-11-01T00:00:00+05:30");
+const WINTER_START = Date.parse("2026-12-01T00:00:00+05:30");
+const WINTER_END = Date.parse("2027-01-01T00:00:00+05:30");
 
 const {
   ActionRowBuilder,
@@ -17,17 +19,17 @@ const {
 const createDropImage = require("../utils/createDropImage");
 const connectDB = require("../database");
 
-function isHalloweenCard(card) {
-  return card.event === HALLOWEEN_EVENT;
+function isWinterCard(card) {
+  return card.event === WINTER_EVENT;
 }
 
-function isHalloweenActive(now = Date.now()) {
-  return now >= HALLOWEEN_START && now < HALLOWEEN_END;
+function isWinterActive(now = Date.now()) {
+  return now >= WINTER_START && now < WINTER_END;
 }
 
-function rollCandyReward(random = Math.random, now = Date.now()) {
-  if (!isHalloweenActive(now) || random() >= 0.15) return 0;
-  return 25 + Math.floor(random() * 76);
+function rollGrootcaneReward(random = Math.random, now = Date.now()) {
+  if (!isWinterActive(now) || random() >= 0.10) return 0;
+  return 30 + Math.floor(random() * 221);
 }
 
 function getTierEmoji(tier) {
@@ -48,19 +50,19 @@ function getTierEmoji(tier) {
 }
 
 function getCardEmoji(card) {
-  return isHalloweenCard(card) ? "🎃" : getTierEmoji(card.tier);
+  return isWinterCard(card) ? "❄️" : getTierEmoji(card.tier);
 }
 
-function getRandomTier() {
+function getRandomTier(now = Date.now()) {
   const chance = Math.random() * 100;
 
-  const halloweenAvailable =
-    isHalloweenActive() && cards.some(isHalloweenCard);
+  const winterAvailable =
+    isWinterActive(now) && cards.some(isWinterCard);
 
-  // Common 59.5%, Uncommon 27.5%, Rare 10%,
-  // Epic 2.2%, Legendary 0.3%, Halloween 0.5%.
+  // Common 57.5%, Uncommon 27.5%, Rare 10%,
+  // Epic 2.2%, Legendary 0.3%, Winter 2.5%.
   // Outside the event, Common returns to 60%.
-  const common = halloweenAvailable ? 59.5 : 60;
+  const common = winterAvailable ? 57.5 : 60;
 
   if (chance < common) return "common";
   if (chance < common + 27.5) return "uncommon";
@@ -68,7 +70,7 @@ function getRandomTier() {
   if (chance < common + 39.7) return "epic";
   if (chance < common + 40) return "legendary";
 
-  return "halloween";
+  return "winter";
 }
 
 async function generateUniqueCode(collectionsCol) {
@@ -120,17 +122,18 @@ function pickWithoutRecent(
   rarity,
   dropCards,
   usedShows,
-  recentDrops
+  recentDrops,
+  now = Date.now()
 ) {
   const isSameCard = (a, b) => Number(a.id) === Number(b.id);
 
   // Event cards never enter ordinary tier pools.
   const regularCards = cards.filter(card => !card.event);
 
-  const pool = rarity === "halloween"
+  const pool = rarity === "winter"
     ? (
-        isHalloweenActive()
-          ? cards.filter(isHalloweenCard)
+        isWinterActive(now)
+          ? cards.filter(isWinterCard)
           : []
       )
     : regularCards.filter(
@@ -183,22 +186,12 @@ async function assignDropSerials(serialsCol, dropCards) {
   const serialMap = {};
 
   for (const card of dropCards) {
-    await serialsCol.updateOne(
-      {
-        cardId: Number(card.id),
-        season: SEASON
-      },
-      {
-        $inc: { serial: 1 },
-        $setOnInsert: { season: SEASON }
-      },
-      { upsert: true }
+    const result = await serialsCol.findOneAndUpdate(
+      { cardId: Number(card.id), season: SEASON },
+      { $inc: { serial: 1 } },
+      { upsert: true, returnDocument: "after" }
     );
-
-    const serialDoc = await serialsCol.findOne({
-      cardId: Number(card.id),
-      season: SEASON
-    });
+    const serialDoc = result && Object.prototype.hasOwnProperty.call(result, "value") ? result.value : result;
 
     if (!serialDoc) {
       throw new Error(
@@ -292,6 +285,19 @@ module.exports = {
   },
 
   async execute(message) {
+    const userId = (message.author || message.user).id;
+    if (activeDroppers.has(userId)) {
+      return message.reply({ content: "❌ Your drop is already being prepared.", ...(message.user ? { ephemeral: true } : {}) });
+    }
+    activeDroppers.add(userId);
+    try {
+      return await module.exports.executeUnlocked(message);
+    } finally {
+      activeDroppers.delete(userId);
+    }
+  },
+
+  async executeUnlocked(message) {
     // Acknowledge slash commands before database work and rendering.
     if (
       typeof message.isChatInputCommand === "function" &&
@@ -355,7 +361,7 @@ module.exports = {
 
       if (
         dropCooldown &&
-        now - dropCooldown.timestamp < cooldownTime
+        now < (dropCooldown.expiresAt ?? (Number(new Date(dropCooldown.timestamp)) + cooldownTime))
       ) {
         const inventoryDoc = await inventoryCol.findOne({
           userId
@@ -366,7 +372,7 @@ module.exports = {
 
         if (extraDrops <= 0) {
           const remaining =
-            cooldownTime - (now - dropCooldown.timestamp);
+            (dropCooldown.expiresAt ?? (Number(new Date(dropCooldown.timestamp)) + cooldownTime)) - now;
 
           const minutes = Math.floor(remaining / 60000);
           const seconds = Math.floor(
@@ -378,19 +384,23 @@ module.exports = {
           );
         }
 
-        await inventoryCol.updateOne(
-          { userId },
+        const spentExtraDrop = await inventoryCol.updateOne(
+          { userId, "items.extra_drop": { $gt: 0 } },
           { $inc: { "items.extra_drop": -1 } }
         );
 
+        if (!spentExtraDrop.modifiedCount) {
+          return message.reply("❌ No extra drops remaining. Please wait for your cooldown.");
+        }
         usedExtraDrop = true;
       }
 
-      await cooldownsCol.updateOne(
+      if (!usedExtraDrop) await cooldownsCol.updateOne(
         { type: "drop", userId },
         {
           $set: {
             timestamp: now,
+            expiresAt: now + cooldownTime,
             notified: false
           }
         },
@@ -422,13 +432,14 @@ module.exports = {
         .map(() => new Set());
 
       while (dropCards.length < cardsToDrop) {
-        const rarity = getRandomTier();
+        const rarity = getRandomTier(now);
 
         const randomCard = pickWithoutRecent(
           rarity,
           dropCards,
           usedShows,
-          recentDrops
+          recentDrops,
+          now
         );
 
         if (!randomCard) continue;
@@ -454,7 +465,7 @@ module.exports = {
         dropCards
       );
 
-      // Preserve event metadata for the Halloween frame.
+      // Preserve event metadata for the Winter frame.
       const renderedCards = dropCards.map(card => ({
         ...card,
         season: SEASON,
@@ -518,8 +529,8 @@ module.exports = {
 
       const dropText =
         (
-          dropCards.some(isHalloweenCard)
-            ? "🎃 **Special Halloween Drop!**\n"
+          dropCards.some(isWinterCard)
+            ? "❄️ **Special Winter Drop!**\n"
             : "🎴 **A New Drop Has Appeared!**\n"
         ) +
         "\u200B\n" +
@@ -571,6 +582,9 @@ module.exports = {
         });
 
       collector.on("collect", async interaction => {
+        let claimLock = false;
+        let reservedIndex = null;
+        let cardSaved = false;
         try {
           const claimerId = interaction.user.id;
           const claimNow = Date.now();
@@ -592,6 +606,30 @@ module.exports = {
           await interaction.deferUpdate();
 
           attemptedBy[index].add(claimerId);
+
+          if (claimedUsers.has(claimerId)) {
+            return interaction.followUp({
+              content:
+                "❌ You already claimed a card from this drop.",
+              ephemeral: true
+            });
+          }
+
+          if (claimedCards[index]) {
+            return interaction.followUp({
+              content: "❌ This card was already claimed.",
+              ephemeral: true
+            });
+          }
+
+
+          if (activeClaimers.has(claimerId) || claimedCards[index]) {
+            return interaction.followUp({ content: "❌ A claim is already being processed. Try again.", ephemeral: true });
+          }
+          activeClaimers.add(claimerId);
+          claimLock = true;
+          claimedCards[index] = true;
+          reservedIndex = index;
 
           const claimerEffect =
             await stoneEffectsCol.findOne({
@@ -636,7 +674,7 @@ module.exports = {
 
           if (
             pickupCooldown &&
-            claimNow - pickupCooldown.timestamp < pickupTime
+            claimNow < (pickupCooldown.expiresAt ?? (Number(new Date(pickupCooldown.timestamp)) + pickupTime))
           ) {
             const inventoryDoc =
               await inventoryCol.findOne({
@@ -648,8 +686,7 @@ module.exports = {
 
             if (extraGrabs <= 0) {
               const remaining =
-                pickupTime -
-                (claimNow - pickupCooldown.timestamp);
+                (pickupCooldown.expiresAt ?? (Number(new Date(pickupCooldown.timestamp)) + pickupTime)) - claimNow;
 
               const minutes = Math.floor(remaining / 60000);
               const seconds = Math.floor(
@@ -663,31 +700,18 @@ module.exports = {
               });
             }
 
-            await inventoryCol.updateOne(
-              { userId: claimerId },
+            const spentExtraGrab = await inventoryCol.updateOne(
+              { userId: claimerId, "items.extra_grab": { $gt: 0 } },
               { $inc: { "items.extra_grab": -1 } }
             );
 
+            if (!spentExtraGrab.modifiedCount) {
+              return interaction.followUp({ content: "❌ No extra grabs remaining. Please wait for your cooldown.", ephemeral: true });
+            }
             usedExtraGrab = true;
           }
 
-          if (claimedUsers.has(claimerId)) {
-            return interaction.followUp({
-              content:
-                "❌ You already claimed a card from this drop.",
-              ephemeral: true
-            });
-          }
 
-          if (claimedCards[index]) {
-            return interaction.followUp({
-              content: "❌ This card was already claimed.",
-              ephemeral: true
-            });
-          }
-
-          claimedUsers.add(claimerId);
-          claimedCards[index] = true;
 
           const claimedCard = dropCards[index];
           const cardId = claimedCard.id;
@@ -703,8 +727,8 @@ module.exports = {
             season: SEASON,
             serial,
             ...(
-              isHalloweenCard(claimedCard)
-                ? { event: HALLOWEEN_EVENT }
+              claimedCard.event
+                ? { event: claimedCard.event }
                 : {}
             ),
             code,
@@ -712,7 +736,10 @@ module.exports = {
             favorite: false
           });
 
-          await cooldownsCol.updateOne(
+          cardSaved = true;
+          claimedUsers.add(claimerId);
+
+          if (!usedExtraGrab) await cooldownsCol.updateOne(
             {
               type: "pickup",
               userId: claimerId
@@ -720,11 +747,26 @@ module.exports = {
             {
               $set: {
                 timestamp: claimNow,
+                expiresAt: claimNow + pickupTime,
                 notified: false
               }
             },
             { upsert: true }
           );
+
+          let grootcaneClaimReward = rollGrootcaneReward(Math.random, claimNow);
+          if (grootcaneClaimReward > 0) {
+            try {
+            await inventoryCol.updateOne(
+              { userId: claimerId },
+              { $inc: { "items.grootcane": grootcaneClaimReward } },
+              { upsert: true }
+            );
+            } catch (error) {
+              grootcaneClaimReward = 0;
+              console.error("[DROP] Grootcane claim reward failed:", error);
+            }
+          }
 
           row.components[index]
             .setDisabled(true)
@@ -771,6 +813,10 @@ module.exports = {
               `#${serial} • ${code}!`;
           }
 
+          if (grootcaneClaimReward > 0) {
+            claimText += `\n${GROOTCANE_EMOJI} Found **${grootcaneClaimReward} Grootcanes** while claiming!`;
+          }
+
           if (usedExtraGrab) {
             claimText += "\n⚡ **Extra Grab Used!**";
           }
@@ -780,20 +826,30 @@ module.exports = {
           });
         } catch (error) {
           console.error("[DROP] Claim error:", error);
+        } finally {
+          if (reservedIndex !== null && !cardSaved) claimedCards[reservedIndex] = false;
+          if (claimLock) activeClaimers.delete(interaction.user.id);
         }
       });
 
-      // One candy roll per successfully posted drop.
-      // The dropper receives the reward, including on extra drops.
-      const candyReward = rollCandyReward();
+      collector.on("end", async () => {
+        row.components.forEach(button => button.setDisabled(true));
+        await dropMessage.edit({ components: [row] }).catch(error =>
+          console.error("[DROP] Could not disable expired buttons:", error)
+        );
+      });
 
-      if (candyReward > 0) {
+      // One Grootcane roll per successfully posted drop.
+      // The dropper receives the reward, including on extra drops.
+      const grootcaneReward = rollGrootcaneReward(Math.random, now);
+
+      if (grootcaneReward > 0) {
         try {
           await inventoryCol.updateOne(
             { userId },
             {
               $inc: {
-                "items.groot_candy": candyReward
+                "items.grootcane": grootcaneReward
               }
             },
             { upsert: true }
@@ -801,17 +857,17 @@ module.exports = {
 
           await dropMessage.reply({
             content:
-              `${CANDY_EMOJI} <@${userId}> found ` +
-              `**${candyReward} Groot Candy** while dropping!`,
+              `${GROOTCANE_EMOJI} <@${userId}> found ` +
+              `**${grootcaneReward} Grootcanes** while dropping!`,
             allowedMentions: {
               users: [userId],
               repliedUser: false
             }
           }).catch(error =>
-            console.error("[DROP] Candy notice failed:", error)
+            console.error("[DROP] Grootcane notice failed:", error)
           );
         } catch (error) {
-          console.error("[DROP] Candy reward failed:", error);
+          console.error("[DROP] Grootcane reward failed:", error);
         }
       }
     } catch (error) {
