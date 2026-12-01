@@ -454,7 +454,7 @@ async function finish(
           { userId: owner.userId },
           {
             $inc: {
-              "items.groot_candy": 300
+              "items.grootcane": 300
             }
           },
           {
@@ -707,7 +707,7 @@ const pages = {
     "type **none** if you do not have one.\n\n" +
 
     "Your referrer receives **3 Ultron Chips + " +
-    "500 coins + 300 candies**.\n\n" +
+    "500 coins + 300 Grootcanes**.\n\n" +
 
     "You receive your own **3,000 coins + " +
     "2 current-season Epics** either way.\n\n" +
@@ -1076,7 +1076,7 @@ async function execute(message) {
           const referralText =
             result.referrerId
               ? "🔗 Your referrer received " +
-                "3 chips, 500 coins and 300 candies."
+                "3 chips, 500 coins and 300 Grootcanes."
               : "Referral: none.";
 
           const completedEmbed =

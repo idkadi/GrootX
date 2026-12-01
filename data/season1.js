@@ -8405,7 +8405,7 @@ module.exports = [
 
 {
   id: 926,
-  name: "Night Crawler",
+  name: "NightCrawler",
   aka: [],
   appearance: "Winter 2026",
   tier: "legendary",

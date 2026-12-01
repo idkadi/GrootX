@@ -61,8 +61,8 @@ function getRandomTier(now = Date.now()) {
 
   // Common 57.5%, Uncommon 27.5%, Rare 10%,
   // Epic 2.2%, Legendary 0.3%, Winter 2.5%.
-  // Outside the event, Common returns to 60%.
-  const common = winterAvailable ? 57.5 : 60;
+  // Winter cards receive 1%; outside the event, Common returns to 60%.
+  const common = winterAvailable ? 59 : 60;
 
   if (chance < common) return "common";
   if (chance < common + 27.5) return "uncommon";

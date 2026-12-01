@@ -43,6 +43,10 @@ function seasonOf(value) {
 }
 
 function eventName(value) {
+  if (compact(value) === 'winter2026') {
+    return 'Winter 26';
+  }
+
   if (compact(value) === 'halloween2026') {
     return 'Halloween 26';
   }
@@ -244,9 +248,11 @@ async function run(
             ? eventName(event)
             : card.show || card.appearance || 'Unknown series';
 
-          const tier = event
-            ? '🎃'
-            : rarityEmojis[normalize(card.tier)] || '🎴';
+          const tier = compact(event) === 'winter2026'
+            ? '❄️'
+            : compact(event) === 'halloween2026'
+              ? '🎃'
+              : rarityEmojis[normalize(card.tier)] || '🎴';
 
           const tag = tagFor(entry);
 

@@ -9,7 +9,7 @@ const connectDB = require("../database");
 const rewardText =
   "<:chipslogo:1519287944421048320> **3 Ultron Chips**\n" +
   "<:grootcoin:1504742213110861834> **500 Coins**\n" +
-  "<:grootcandy:1555950722816675870> **300 Groot Candy**";
+  "<:grootcane:1576907932975628389> **300 Grootcanes**";
 
 // Database indexes enforce one record per user and unique codes.
 async function ensureIndexes(db) {

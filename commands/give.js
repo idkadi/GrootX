@@ -103,7 +103,7 @@ function resolveCard(owned) {
     },
 
     label: eventId
-      ? `🎃 ${info.show || info.appearance || eventId}`
+      ? `${String(eventId).toLowerCase() === 'winter2026' ? '❄️' : String(eventId).toLowerCase() === 'halloween2026' ? '🎃' : '🎴'} ${info.show || info.appearance || eventId}`
       : `Season ${season}`
   };
 }
