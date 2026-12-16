@@ -1,3 +1,7 @@
+const eventRules = require("../utils/events");
+const seriesRules = require("../utils/series");
+const catalogue = require("../utils/cardCatalogue");
+const gxEmojis = require("../data/emojis");
 const {
   EmbedBuilder,
   ActionRowBuilder,
@@ -8,14 +12,14 @@ const {
 } = require("discord.js");
 
 const crypto = require("crypto");
-const season0Cards = require("../data/cards");
-const season1Cards = require("../data/season1");
+const season0Cards = require("../utils/cardCatalogue").getSeasonCards(0);
+const season1Cards = require("../utils/cardCatalogue").getSeasonCards(1);
 const connectDB = require("../database");
 const renderCard = require("../utils/renderCard");
 
 const SEASON_EMOJIS = [
-  "<:Season0:1555956910560256082>",
-  "<:Season1:1555956879576793130>"
+  gxEmojis.seasons[0],
+  gxEmojis.seasons[1]
 ];
 
 const REWARDS = {
@@ -27,15 +31,16 @@ const REWARDS = {
 };
 
 const TIER_EMOJIS = {
-  common: "<:common:1504510702956839033>",
-  uncommon: "<:uncommon:1504510929210052698>",
-  rare: "<:rare:1504510606718275764>",
-  epic: "<:epic:1504510771214680175>",
-  legendary: "<:legendary:1504511435974377552>"
+  common: gxEmojis.tiers.common,
+  uncommon: gxEmojis.tiers.uncommon,
+  rare: gxEmojis.tiers.rare,
+  epic: gxEmojis.tiers.epic,
+  legendary: gxEmojis.tiers.legendary,
+  mythical: gxEmojis.tiers.mythical
 };
 
 const clean = value =>
-  String(value || "").trim().toLowerCase();
+  String(value ?? "").trim().toLowerCase();
 
 const clip = (value, length = 1024) =>
   String(value ?? "Unknown").slice(0, length) || "Unknown";
@@ -56,7 +61,7 @@ module.exports = {
     .addStringOption(option =>
       option
         .setName("name")
-        .setDescription("Exact series name, including Winter 26 or Halloween 26")
+        .setDescription("Series name or alias, for example gotg vol.1 or Winter 26")
         .setRequired(true)
     )
     .addIntegerOption(option =>
@@ -108,7 +113,7 @@ module.exports = {
         query = clean(message.options.getString("name", true));
       } else {
         const nameParts = args.filter(arg => {
-          if (/^s:[01]$/i.test(arg)) {
+          if (/^s:\d+$/i.test(arg)) {
             season = Number(arg.slice(2));
             return false;
           }
@@ -129,15 +134,16 @@ module.exports = {
         );
       }
 
-      // Event collections are standalone S1 series.
-      const eventQuery = query.replace(/[^a-z0-9]/g, "");
-      const halloween = ["halloween", "halloween26", "halloween2026"].includes(eventQuery);
-      const winter = ["winter", "winter26", "winter2026"].includes(eventQuery);
-      const event = winter ? "winter2026" : halloween ? "halloween2026" : "";
-      const eventName = winter ? "Winter 26" : halloween ? "Halloween 26" : "";
-      if (event) season = 1;
-
-      const catalog = season === 0 ? season0Cards : season1Cards;
+      const definition = eventRules.get(query);
+      const event = definition?.id || "";
+      const eventName = definition?.shortName || "";
+      if (definition) season = definition.season;
+      const catalog = catalogue.getSeasonCards(season);
+      if (!event) {
+        const resolved = seriesRules.resolve(query, catalog);
+        if (!resolved) return await reply("❌ Series not found or name is ambiguous. Use a fuller name, such as `gotg vol.1`.");
+        query = clean(resolved);
+      }
 
       const seriesCards = catalog
         .filter(card => {
@@ -178,27 +184,13 @@ module.exports = {
       const balancesCol = db.collection("balances");
       const rewardsCol = db.collection("seriesRewards");
 
-      const claimKey = crypto
-        .createHash("sha256")
-        .update(JSON.stringify([seriesName, season, event]))
-        .digest("hex");
-
+      const names = seriesRules.claimNames(seriesName, season, definition);
+      const claimKeys = names.map(name => crypto.createHash("sha256")
+        .update(JSON.stringify([name, season, event])).digest("hex"));
+      const claimKey = claimKeys[0];
       const claimField = `seriesClaims.${claimKey}`;
-
-      const rewardFilter = {
-        userId,
-        series: seriesName,
-        season,
-        ...(event
-          ? { event }
-          : {
-              $or: [
-                { event: "" },
-                { event: null },
-                { event: { $exists: false } }
-              ]
-            })
-      };
+      const rewardFilter = { userId, series: { $in: names }, season,
+        ...(event ? { event } : { $or: [{ event: "" }, { event: null }, { event: { $exists: false } }] }) };
 
       let ownedIds = new Set();
       let alreadyClaimed = false;
@@ -221,7 +213,7 @@ module.exports = {
 
           balancesCol.findOne(
             { userId },
-            { projection: { [claimField]: 1 } }
+            { projection: { seriesClaims: 1 } }
           )
         ]);
 
@@ -229,13 +221,13 @@ module.exports = {
           ownedCards
             .filter(card =>
               normalizeSeason(card) === season &&
-              clean(card.event) === event
+              (catalogue.resolveEntry(card)?.event ?? clean(card.event)) === event
             )
             .map(card => String(card.cardId))
         );
 
         alreadyClaimed = Boolean(
-          oldClaim || balanceClaim?.seriesClaims?.[claimKey]
+          oldClaim || claimKeys.some(key => balanceClaim?.seriesClaims?.[key])
         );
       }
 
@@ -313,7 +305,7 @@ module.exports = {
       function baseEmbed() {
         return new EmbedBuilder()
           .setColor(
-            winter ? 0x80dfff : halloween ? 0xf28c28 : completed() ? 0x57f287 : 0x00aeff
+            definition?.color || (completed() ? 0x57f287 : 0x00aeff)
           )
           .addFields(
             {
@@ -324,7 +316,7 @@ module.exports = {
             {
               name: "🎁 Completion Reward",
               value:
-                "<:grootcoin:1504742213110861834> " +
+                (gxEmojis.currencies.coins + " ") +
                 `**${totalReward.toLocaleString()} Coins**`,
               inline: true
             },
@@ -356,7 +348,7 @@ module.exports = {
           embed
             .setTitle(
               clip(
-                `📘 ${seasonEmoji} ${winter ? "❄️ " : halloween ? "🎃 " : ""}${seriesName}`,
+                `📘 ${seasonEmoji} ${definition ? definition.emoji + " " : ""}${seriesName}`,
                 256
               )
             )
@@ -509,7 +501,7 @@ module.exports = {
             const payment = await balancesCol.updateOne(
               {
                 userId,
-                [claimField]: { $exists: false }
+                ...Object.fromEntries(claimKeys.map(key => [`seriesClaims.${key}`, { $exists: false }]))
               },
               {
                 $inc: { coins: totalReward },
@@ -602,3 +594,5 @@ module.exports.executeSlash = module.exports.execute;
 module.exports.slashExecute = module.exports.execute;
 module.exports.slash = module.exports.execute;
 module.exports.run = module.exports.execute;
+
+module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

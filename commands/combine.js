@@ -1,3 +1,5 @@
+const eventRules = require("../utils/events");
+const gxEmojis = require("../data/emojis");
 const path = require("path");
 
 const {
@@ -17,6 +19,7 @@ const combineGifs = {
 };
 
 function formatItemName(item) {
+  if (eventRules.itemInfo(item)) return eventRules.itemInfo(item).name;
   return item
     .split("_")
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
@@ -24,19 +27,20 @@ function formatItemName(item) {
 }
 
 function getItemEmoji(item) {
+  if (eventRules.itemInfo(item)) return eventRules.itemInfo(item).emoji;
   switch (item) {
-    case "space_shard": return "<:spaceshards:1504767068480995429>";
-    case "mind_shard": return "<:mindsshards:1504767348517638195>";
-    case "reality_shard": return "<:realityshards:1504767197883531386>";
-    case "power_shard": return "<:powershards:1504767126462926949>";
-    case "time_shard": return "<:timeshards:1504766994074046525>";
-    case "soul_shard": return "<:soulshards:1504767256775757845>";
-    case "space_stone": return "<:space:1504749742683324506>";
-    case "mind_stone": return "<:mind:1504749347592605716>";
-    case "reality_stone": return "<:reality:1504749391645376542>";
-    case "power_stone": return "<:power:1504749435177930857>";
-    case "time_stone": return "<:time:1504749635829239839>";
-    case "soul_stone": return "<:soul:1504749686911799296>";
+    case "space_shard": return gxEmojis.shards.space;
+    case "mind_shard": return gxEmojis.shards.mind;
+    case "reality_shard": return gxEmojis.shards.reality;
+    case "power_shard": return gxEmojis.shards.power;
+    case "time_shard": return gxEmojis.shards.time;
+    case "soul_shard": return gxEmojis.shards.soul;
+    case "space_stone": return gxEmojis.stones.space;
+    case "mind_stone": return gxEmojis.stones.mind;
+    case "reality_stone": return gxEmojis.stones.reality;
+    case "power_stone": return gxEmojis.stones.power;
+    case "time_stone": return gxEmojis.stones.time;
+    case "soul_stone": return gxEmojis.stones.soul;
     default: return "✨";
   }
 }
@@ -142,3 +146,5 @@ module.exports = {
     });
   }
 };
+
+module.exports = require("../utils/commandRuntime")(module.exports, { legacy: true });

@@ -1,7 +1,8 @@
+const gxEmojis = require("../data/emojis");
 const { EmbedBuilder, SlashCommandBuilder } = require("discord.js");
 const connectDB = require("../database");
 
-const VIBRANIUM = "<:vibranium:1558406389284741150>";
+const VIBRANIUM = gxEmojis.currencies.vibranium;
 const COST = 2500;
 const UNITS = 3;
 const MAX_BATCHES = 100;
@@ -9,14 +10,14 @@ const MAX_BATCHES = 100;
 const WEAPONS = {
   web_shooter: {
     name: "Web Shooter",
-    emoji: "<:webshooter:1558404855071113236>",
+    emoji: gxEmojis.weapons.webshooter,
     energy: 2,
     aliases: ["webshooter", "web shooter", "web shooters", "web"]
   },
 
   cap_shield: {
     name: "Captain America's Shield",
-    emoji: "<:capshield:1558405113050177636>",
+    emoji: gxEmojis.weapons.captain_shield,
     energy: 2,
     aliases: [
       "capshield",
@@ -30,21 +31,21 @@ const WEAPONS = {
 
   arc_reactor: {
     name: "Arc Reactor",
-    emoji: "<:arc:1558405297536634940>",
+    emoji: gxEmojis.weapons.arc_reactor,
     energy: 2,
     aliases: ["arc", "arc reactor", "reactor"]
   },
 
   mjolnir: {
     name: "Mjolnir",
-    emoji: "<:mjolnir:1558405891722846318>",
+    emoji: gxEmojis.weapons.mjolnir,
     energy: 2,
     aliases: ["mjolnir", "mjonir", "hammer"]
   },
 
   wolverine_claws: {
     name: "Wolverine's Claws",
-    emoji: "<:claws:1558407325256261652>",
+    emoji: gxEmojis.weapons.wolverine_claws,
     energy: 2,
     aliases: [
       "claws",
@@ -274,3 +275,5 @@ module.exports.executeSlash = module.exports.execute;
 module.exports.slashExecute = module.exports.execute;
 module.exports.slash = module.exports.execute;
 module.exports.run = module.exports.execute;
+
+module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

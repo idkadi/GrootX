@@ -1,3 +1,4 @@
+const gxEmojis = require("../data/emojis");
 const {
   EmbedBuilder,
   ActionRowBuilder,
@@ -89,7 +90,7 @@ const CATEGORIES = [
     ],
     [
       "unpack halloween 26",
-      "<:halloweenpack:1555956375979425963> Open an owned event pack."
+      (gxEmojis.packs.halloween + " Open an owned event pack.")
     ],
     [
       "burn <code>",
@@ -334,7 +335,7 @@ async function showHelp(target, args = []) {
       "Common → Uncommon → Rare → Epic → Legendary\n" +
       "Halloween 26 cards are event cards.\n\n" +
 
-      "<:Season0:1555956910560256082> **S0** = Season 0 • " +
+      (gxEmojis.seasons[0] + " **S0** = Season 0 • ") +
       "**S1** = Season 1\n" +
 
       "`<code>` means an owned card code; " +
@@ -596,3 +597,5 @@ module.exports = {
   executeSlash: interaction => showHelp(interaction),
   slashExecute: interaction => showHelp(interaction)
 };
+
+module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

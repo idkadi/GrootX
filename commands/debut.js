@@ -1,3 +1,5 @@
+const eventRules = require("../utils/events");
+const gxEmojis = require("../data/emojis");
 const {
   EmbedBuilder,
   ActionRowBuilder,
@@ -18,24 +20,13 @@ const connectDB = require("../database");
 const renderCard = require("../utils/renderCard");
 const refer = require("./refer");
 
-// Matches the current drop season.
-// Change when the next season launches.
-const CURRENT_SEASON = Number(
-  process.env.GROOTX_CURRENT_SEASON || 1
-);
-
-const catalogData = require(
-  `../data/season${CURRENT_SEASON}`
-);
-
-const catalog = Array.isArray(catalogData)
-  ? catalogData
-  : catalogData.cards;
+const CURRENT_SEASON = require("../data/game").currentSeason;
+const catalog = require("../utils/cardCatalogue").getSeasonCards(CURRENT_SEASON);
 
 const regular = catalog.filter(
   card =>
     !card.event &&
-    card.rawImage &&
+    card.image &&
     Number.isFinite(Number(card.id))
 );
 
@@ -48,14 +39,15 @@ const active = new Set();
 const LEASE_MS = 20 * 60 * 1000;
 
 const COIN =
-  "<:grootcoin:1504742213110861834>";
+  gxEmojis.currencies.coins;
 
 const TIERS = {
-  common: "<:common:1504510702956839033>",
-  uncommon: "<:uncommon:1504510929210052698>",
-  rare: "<:rare:1504510606718275764>",
-  epic: "<:epic:1504510771214680175>",
-  legendary: "<:legendary:1504511435974377552>"
+  common: gxEmojis.tiers.common,
+  uncommon: gxEmojis.tiers.uncommon,
+  rare: gxEmojis.tiers.rare,
+  epic: gxEmojis.tiers.epic,
+  legendary: gxEmojis.tiers.legendary,
+  mythical: gxEmojis.tiers.mythical
 };
 
 const short = value =>
@@ -450,18 +442,7 @@ async function finish(
           }
         );
 
-        await db.collection("inventory").updateOne(
-          { userId: owner.userId },
-          {
-            $inc: {
-              "items.grootcane": 300
-            }
-          },
-          {
-            upsert: true,
-            session
-          }
-        );
+        await eventRules.grant(db, owner.userId, eventRules.rewardItems("referral"), session);
       }
 
       const rewards = [];
@@ -707,7 +688,7 @@ const pages = {
     "type **none** if you do not have one.\n\n" +
 
     "Your referrer receives **3 Ultron Chips + " +
-    "500 coins + 300 Grootcanes**.\n\n" +
+    "500 coins**" + (eventRules.rewardLines(eventRules.rewardItems("referral")).length ? " plus " + eventRules.rewardLines(eventRules.rewardItems("referral")).join(", ") : "") + ".\n\n" +
 
     "You receive your own **3,000 coins + " +
     "2 current-season Epics** either way.\n\n" +
@@ -1076,7 +1057,7 @@ async function execute(message) {
           const referralText =
             result.referrerId
               ? "🔗 Your referrer received " +
-                "3 chips, 500 coins and 300 Grootcanes."
+                "3 chips and 500 coins" + (eventRules.rewardLines(eventRules.rewardItems("referral")).length ? " plus " + eventRules.rewardLines(eventRules.rewardItems("referral")).join(", ") : "") + "."
               : "Referral: none.";
 
           const completedEmbed =
@@ -1414,3 +1395,5 @@ module.exports = {
   canUseCommand,
   hasPlayedBefore
 };
+
+module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

@@ -1,8 +1,8 @@
+const eventRules = require("../utils/events");
+const gxEmojis = require("../data/emojis");
 const { EmbedBuilder, SlashCommandBuilder } = require("discord.js");
 const connectDB = require("../database");
 const COOLDOWN = 24 * 60 * 60 * 1000;
-const START = Date.parse("2026-12-01T00:00:00+05:30");
-const END = Date.parse("2027-01-01T00:00:00+05:30");
 const timestamp = value => value == null ? 0 : Number(new Date(value));
 
 async function execute(message) {
@@ -21,7 +21,8 @@ async function execute(message) {
     session = db.client.startSession();
     await session.withTransaction(async () => {
       const now = Date.now();
-      const winterActive = now >= START && now < END;
+      const seasonalRewards = eventRules.rewardItems("daily", now);
+      const seasonalActive = Object.keys(seasonalRewards).length > 0;
       const rewards = db.collection("daily");
       const filter = { userId };
       const previous = await rewards.findOne(filter, { session });
@@ -36,16 +37,11 @@ async function execute(message) {
       // Timestamp and rewards commit together. Concurrent requests retry and see the cooldown.
       await rewards.updateOne({ ...filter, _id: previous?._id ?? `daily:${userId}` }, { $set: { timestamp: now, expiresAt: now + COOLDOWN, notified: false } }, { upsert: true, session });
       await db.collection("balances").updateOne({ userId }, { $inc: { coins: 500 } }, { upsert: true, session });
-      if (winterActive) {
-        await db.collection("inventory").updateOne({ userId }, { $inc: { "items.grootcane": 250  } }, { upsert: true, session });
-      }
+      await eventRules.grant(db, userId, seasonalRewards, session);
       const balance = await db.collection("balances").findOne({ userId }, { session });
-      const lines = ["<:grootcoin:1504742213110861834> You received **500 Coins!**"];
-      if (winterActive) {
-        lines.push("<:grootcane:1576907932975628389> You received **250 Grootcanes!**");
-        
-      }
-      result = { embeds: [new EmbedBuilder().setColor(winterActive ? 0x80dfff : 0xffd700)
+      const lines = [(gxEmojis.currencies.coins + " You received **500 Coins!**")];
+      lines.push(...eventRules.rewardLines(seasonalRewards));
+      result = { embeds: [new EmbedBuilder().setColor(seasonalActive ? 0x80dfff : 0xffd700)
         .setTitle("🎁 Daily Reward Claimed!").setDescription(lines.join("\n"))
         .addFields({ name: "💰 New Balance", value: `${balance?.coins ?? 500} Coins` })
         .setFooter({ text: "Come back tomorrow for more!" }).setTimestamp()] };
@@ -62,6 +58,9 @@ async function execute(message) {
 }
 module.exports = {
   name: "daily", aliases: ["dai"],
-  data: new SlashCommandBuilder().setName("daily").setDescription("Claim your daily coins and seasonal winter rewards."),
+  data: new SlashCommandBuilder().setName("daily").setDescription("Claim your daily coins and active event rewards."),
   execute, executeSlash: execute
 };
+
+
+module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

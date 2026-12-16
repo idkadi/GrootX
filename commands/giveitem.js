@@ -1,135 +1,23 @@
-const fs = require("fs");
-
-const {
-  EmbedBuilder
-} = require("discord.js");
-
-const inventoryPath =
-  "./data/inventory.json";
-
+"use strict";
+const { EmbedBuilder } = require("discord.js");
+const connectDB = require("../database");
+const events = require("../utils/events");
 module.exports = {
-
   name: "giveitem",
-
-  async execute(message, args) {
-
-    // OPTIONAL:
-    // OWNER ONLY
-    if (
-      message.author.id !==
-      "859803575995727872"
-    ) {
-
-      return message.reply(
-        "❌ You cannot use this command."
-      );
-
+  async execute(message, args = []) {
+    if (message.author.id !== "859803575995727872") return message.reply("❌ You cannot use this command.");
+    const user = message.mentions.users.first();
+    const item = args[1]?.toLowerCase();
+    const amount = Number(args[2]);
+    if (!user || !item || !/^[a-z][a-z0-9_]*$/.test(item) || !Number.isSafeInteger(amount) || amount <= 0) {
+      return message.reply("❌ Use: !giveitem @user item_name positive_whole_amount");
     }
-
-    // MENTIONED USER
-    const user =
-      message.mentions.users.first();
-
-    if (!user) {
-
-      return message.reply(
-        "❌ Please mention a user."
-      );
-
-    }
-
-    // ITEM NAME
-    const item =
-      args[1]?.toLowerCase();
-
-    if (!item) {
-
-      return message.reply(
-        "❌ Please provide an item name."
-      );
-
-    }
-
-    // AMOUNT
-    const amount =
-      parseInt(args[2]);
-
-    if (
-      isNaN(amount) ||
-      amount <= 0
-    ) {
-
-      return message.reply(
-        "❌ Invalid amount."
-      );
-
-    }
-
-    // LOAD INVENTORY
-    const inventory =
-      JSON.parse(
-        fs.readFileSync(inventoryPath)
-      );
-
-    const userId =
-      user.id;
-
-    // CREATE USER INVENTORY
-    if (!inventory[userId]) {
-
-      inventory[userId] = {};
-
-    }
-
-    // CREATE ITEM
-    if (!inventory[userId][item]) {
-
-      inventory[userId][item] = 0;
-
-    }
-
-    // ADD ITEM
-    inventory[userId][item] += amount;
-
-    // SAVE FILE
-    fs.writeFileSync(
-
-      inventoryPath,
-
-      JSON.stringify(
-        inventory,
-        null,
-        2
-      )
-
-    );
-
-    // EMBED
-    const embed =
-      new EmbedBuilder()
-
-        .setColor(0x8b5cf6)
-
-        .setTitle(
-          "🎁 Item Added"
-        )
-
-        .setDescription(
-
-          `Added **${item} x${amount}**\n` +
-          `to ${user.username}'s inventory.`
-
-        )
-
-        .setTimestamp();
-
-    // SEND
-    await message.reply({
-
-      embeds: [embed]
-
-    });
-
+    const db = await connectDB();
+    await db.collection("inventory").updateOne({ userId: user.id }, { $inc: { [`items.${item}`]: amount } }, { upsert: true });
+    return message.reply({ embeds: [new EmbedBuilder().setColor(0x8b5cf6).setTitle("🎁 Item Added")
+      .setDescription(`Added **${events.itemInfo(item)?.name || item} ×${amount}** to ${user.username}'s inventory.`).setTimestamp()] });
   }
-
 };
+
+
+module.exports = require("../utils/commandRuntime")(module.exports, { legacy: true });

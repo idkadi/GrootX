@@ -1,5 +1,7 @@
-const season0Cards = require("../data/cards");
-const season1Cards = require("../data/season1");
+const eventRules = require("../utils/events");
+const gxEmojis = require("../data/emojis");
+const season0Cards = require("../utils/cardCatalogue").getSeasonCards(0);
+const season1Cards = require("../utils/cardCatalogue").getSeasonCards(1);
 
 const {
   AttachmentBuilder,
@@ -11,20 +13,20 @@ const connectDB = require("../database");
 const renderCard = require("../utils/renderCard");
 
 const SEASONS = [
-  "<:Season0:1555956910560256082>",
-  "<:Season1:1555956879576793130>"
+  gxEmojis.seasons[0],
+  gxEmojis.seasons[1]
 ];
 
 const TIERS = {
-  common: ["<:common:1504510702956839033>", 0xcd7f32],
-  uncommon: ["<:uncommon:1504510929210052698>", 0xc0c0c0],
-  rare: ["<:rare:1504510606718275764>", 0xffd700],
-  epic: ["<:epic:1504510771214680175>", 0x8000ff],
-  legendary: ["<:legendary:1504511435974377552>", 0xe53935]
+  common: [gxEmojis.tiers.common, 0xcd7f32],
+  uncommon: [gxEmojis.tiers.uncommon, 0xc0c0c0],
+  rare: [gxEmojis.tiers.rare, 0xffd700],
+  epic: [gxEmojis.tiers.epic, 0x8000ff],
+  legendary: [gxEmojis.tiers.legendary, 0xe53935]
 };
 
 const eventKey = value =>
-  String(value || "").trim().toLowerCase();
+  String(value ?? "").trim().toLowerCase();
 
 const limit = (value, length = 1024) =>
   String(value ?? "Unknown").slice(0, length) || "Unknown";
@@ -114,7 +116,7 @@ module.exports = {
         value === "1" || value === "s1" ? 1 : 0;
 
       const catalog =
-        season === 1 ? season1Cards : season0Cards;
+        require("../utils/cardCatalogue").getSeasonCards(season);
 
       const candidates = catalog.filter(card =>
         card.id != null &&
@@ -146,7 +148,7 @@ module.exports = {
         );
       }
 
-      if (!card.rawImage) {
+      if (!card.image) {
         return await reply(
           "❌ This card's raw image is missing from its catalog entry. " +
           "Please report its code to the bot owner."
@@ -154,7 +156,7 @@ module.exports = {
       }
 
       const event = owned.event || card.event || null;
-      const halloween = eventKey(event) === "halloween2026";
+      const definition = eventRules.get(event);
 
       const tag = await db.collection("cardtags").findOne({
         userId: owned.userId,
@@ -188,21 +190,17 @@ module.exports = {
       const tier = String(card.tier || "").toLowerCase();
 
       const [tierEmoji, color] = TIERS[tier] || [
-        halloween ? "🎃" : "🎴",
+        definition?.emoji || "🎴",
         0xf28c28
       ];
 
       // Matches the frame priority in the updated renderer.
-      const frame = season === 0
-        ? "Season 0 tier style"
-        : halloween
-          ? "🎃 Halloween 2026"
-          : owned.frameId
-            ? `Custom frame #${owned.frameId}`
-            : `${limit(card.tier, 50)} default`;
+      const frame = owned.frameId && card.frameable
+        ? `Custom frame #${owned.frameId}`
+        : definition ? definition.name : season === 0 ? "Season 0 tier style" : `${limit(card.tier, 50)} default`;
 
       const embed = new EmbedBuilder()
-        .setColor(halloween ? 0xf28c28 : color)
+        .setColor(definition?.color || color)
         .setTitle(
           limit(
             `${SEASONS[season]} ${tierEmoji} ` +
@@ -269,9 +267,7 @@ module.exports = {
       if (event) {
         embed.addFields({
           name: "🎉 Event",
-          value: halloween
-            ? "🎃 Halloween 2026"
-            : limit(event),
+          value: definition ? `${definition.emoji} ${definition.name}` : limit(event),
           inline: true
         });
       }
@@ -300,3 +296,5 @@ module.exports.executeSlash = module.exports.execute;
 module.exports.slashExecute = module.exports.execute;
 module.exports.slash = module.exports.execute;
 module.exports.run = module.exports.execute;
+
+module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

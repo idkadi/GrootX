@@ -1,3 +1,5 @@
+const { resolveEntry: resolveFrameCard } = require("../utils/cardCatalogue");
+const { canFrame } = require("../utils/cardAssets");
 const fs = require("fs");
 const path = require("path");
 const { SlashCommandBuilder } = require("discord.js");
@@ -129,6 +131,11 @@ module.exports = {
             throw new FrameError(
               "❌ You don't own that card code."
             );
+          }
+
+          const definition = resolveFrameCard(owned)?.card;
+          if (!canFrame(definition)) {
+            throw new FrameError("❌ This card cannot equip custom frames. Your frame was not consumed.");
           }
 
           if (
@@ -281,3 +288,5 @@ module.exports.executeSlash = module.exports.execute;
 module.exports.slashExecute = module.exports.execute;
 module.exports.slash = module.exports.execute;
 module.exports.run = module.exports.execute;
+
+module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

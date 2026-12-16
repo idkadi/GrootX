@@ -1,4 +1,6 @@
-const cards = require('../data/season1');
+const CURRENT_SEASON = require("../data/game").currentSeason;
+const gxEmojis = require("../data/emojis");
+const cards = require("../utils/cardCatalogue").getSeasonCards(CURRENT_SEASON);
 const connectDB = require('../database');
 const renderCard = require('../utils/renderCard');
 const { createCanvas, loadImage } = require('canvas');
@@ -12,9 +14,9 @@ const {
   AttachmentBuilder
 } = require('discord.js');
 
-const SEASON = 1;
-const S1 = '**S1**';
-const COIN = '<:grootcoin:1504742213110861834>';
+const SEASON = CURRENT_SEASON;
+const S1 = `**S${SEASON}**`;
+const COIN = gxEmojis.currencies.coins;
 
 const REFRESH = 20 * 60 * 60 * 1000;
 const IST = 330 * 60 * 1000;
@@ -30,11 +32,12 @@ const PRICES = {
 };
 
 const EMOJIS = {
-  common: '<:common:1504510702956839033>',
-  uncommon: '<:uncommon:1504510929210052698>',
-  rare: '<:rare:1504510606718275764>',
-  epic: '<:epic:1504510771214680175>',
-  legendary: '<:legendary:1504511435974377552>'
+  common: gxEmojis.tiers.common,
+  uncommon: gxEmojis.tiers.uncommon,
+  rare: gxEmojis.tiers.rare,
+  epic: gxEmojis.tiers.epic,
+  legendary: gxEmojis.tiers.legendary,
+  mythical: gxEmojis.tiers.mythical
 };
 
 const imageCache = new Map();
@@ -68,7 +71,7 @@ function eligible(card, tier) {
     ) &&
     String(card.tier || '').toLowerCase() === tier &&
     Number.isFinite(Number(card.id)) &&
-    !!card.rawImage
+    !!card.image
   );
 }
 
@@ -115,7 +118,7 @@ async function getMarket(db, now = Date.now()) {
 
       if (!pool.length) {
         throw new Error(
-          `No ordinary S1 ${tier} cards with rawImage are available.`
+          `No ordinary S${SEASON} ${tier} cards with images are available.`
         );
       }
 
@@ -749,3 +752,5 @@ module.exports = {
   executeSlash: run,
   slashExecute: run
 };
+
+module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

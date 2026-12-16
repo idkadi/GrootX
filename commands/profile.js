@@ -1,3 +1,4 @@
+const gxEmojis = require("../data/emojis");
 const fs = require("fs");
 const path = require("path");
 
@@ -11,21 +12,15 @@ const {
 } = require("discord.js");
 
 const connectDB = require("../database");
-const cards0 = require("../data/cards");
-const cards1 = require("../data/season1");
+const cards0 = require("../utils/cardCatalogue").getSeasonCards(0);
+const cards1 = require("../utils/cardCatalogue").getSeasonCards(1);
 
 const SEASON_EMOJIS = {
-  0: "<:Season0:1555956910560256082>",
-  1: "<:Season1:1555956879576793130>"
+  0: gxEmojis.seasons[0],
+  1: gxEmojis.seasons[1]
 };
 
-const TIERS = {
-  legendary: "<:legendary:1504511435974377552>",
-  epic: "<:epic:1504510771214680175>",
-  rare: "<:rare:1504510606718275764>",
-  uncommon: "<:uncommon:1504510929210052698>",
-  common: "<:common:1504510702956839033>"
-};
+const TIERS = gxEmojis.tiers;
 
 const clean = value =>
   String(value ?? "").trim().toLowerCase();
@@ -41,130 +36,9 @@ const text = value =>
     .replace(/[`*_~|\\]/g, "")
     .slice(0, 100);
 
-function seasonNumber(value) {
-  const match = clean(value).match(
-    /^(?:s|season\s*)?(\d+)$/
-  );
-
-  return match ? Number(match[1]) : null;
-}
-
-function arrayOf(data) {
-  if (Array.isArray(data)) return data;
-  if (Array.isArray(data?.cards)) return data.cards;
-  return [];
-}
-
-function cardKey(season, event, id) {
-  return JSON.stringify([
-    season,
-    clean(event),
-    String(id).trim()
-  ]);
-}
-
-// Future season2.js, season3.js, etc. are discovered automatically.
-// Catalogues load once when the command module loads.
-function loadCatalogue() {
-  const sources = new Map([
-    [0, cards0],
-    [1, cards1]
-  ]);
-
-  const directory = path.join(__dirname, "../data");
-
-  for (const filename of fs.readdirSync(directory)) {
-    const match = filename.match(/^season(\d+)\.js$/i);
-
-    if (!match || Number(match[1]) <= 1) continue;
-
-    sources.set(
-      Number(match[1]),
-      require(path.join(directory, filename))
-    );
-  }
-
-  const catalogue = new Map();
-
-  for (const [fallbackSeason, source] of sources) {
-    for (const card of arrayOf(source)) {
-      if (!card || card.id == null) continue;
-
-      const season = seasonNumber(
-        card.season ??
-        card.cardSeason ??
-        fallbackSeason
-      );
-
-      if (season === null) continue;
-
-      const event = clean(card.event);
-      const key = cardKey(season, event, card.id);
-
-      catalogue.set(key, {
-        key,
-        season,
-        event,
-        card
-      });
-    }
-  }
-
-  const byId = new Map();
-
-  for (const record of catalogue.values()) {
-    const key = cardKey(
-      record.season,
-      "",
-      record.card.id
-    );
-
-    if (!byId.has(key)) {
-      byId.set(key, []);
-    }
-
-    byId.get(key).push(record);
-  }
-
-  return {
-    catalogue,
-    byId,
-    seasons: [...sources.keys()]
-  };
-}
-
+const { seasonNumber, cardKey, loadCatalogue, resolveEntry } = require("../utils/cardCatalogue");
 const CATALOGUE = loadCatalogue();
 
-function resolveEntry(entry) {
-  const season = seasonNumber(
-    entry.season ?? entry.cardSeason ?? 0
-  );
-
-  if (season === null || entry.cardId == null) {
-    return null;
-  }
-
-  const event = clean(entry.event);
-
-  const exact = CATALOGUE.catalogue.get(
-    cardKey(season, event, entry.cardId)
-  );
-
-  if (exact) return exact;
-
-  // Explicit event metadata must match the catalogue.
-  if (event) return null;
-
-  // Legacy records may omit event metadata.
-  // Only infer an event when the match is unambiguous.
-  const candidates = CATALOGUE.byId.get(
-    cardKey(season, "", entry.cardId)
-  ) || [];
-
-  return candidates.length === 1
-    ? candidates[0]
-    : null;
-}
 
 function summarize(owned, selected) {
   const catalogue = [
@@ -450,9 +324,9 @@ async function execute(target, args = []) {
           {
             name: "💰 Wallet",
             value:
-              "<:grootcoin:1504742213110861834> " +
+              (gxEmojis.currencies.coins + " ") +
               `**${fmt(balance?.coins)}** coins\n` +
-              "<:chipslogo:1519287944421048320> " +
+              (gxEmojis.currencies.ultronChips + " ") +
               `**${fmt(chips)}** chips`,
             inline: true
           },
@@ -630,3 +504,5 @@ module.exports = {
   slash: execute,
   run: execute
 };
+
+module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

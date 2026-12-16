@@ -2,7 +2,7 @@ const { createCanvas, loadImage } = require("canvas");
 
 const renderCard = require("../utils/renderCard");
 
-const SEASON = 1;
+const SEASON = require("../data/game").currentSeason;
 
 async function createDeckImage(deckCards) {
   const cols = 4;

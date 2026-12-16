@@ -1,5 +1,7 @@
-const cards = require('../data/cards');
-const season1Cards = require('../data/season1');
+const eventRules = require("../utils/events");
+const catalogue = require("../utils/cardCatalogue");
+const cards = require("../utils/cardCatalogue").getSeasonCards(0);
+const season1Cards = require("../utils/cardCatalogue").getSeasonCards(1);
 const renderCard = require('../utils/renderCard');
 const connectDB = require('../database');
 
@@ -42,23 +44,9 @@ const data = new SlashCommandBuilder()
   );
 
 function seasonOf(card) {
-  const value = String(card.season ?? 0).toLowerCase();
-
-  if (
-    ['1', 's1', 'season1', 'season 1'].includes(value)
-  ) {
-    return 1;
-  }
-
-  if (
-    ['0', 's0', 'season0', 'season 0'].includes(value)
-  ) {
-    return 0;
-  }
-
-  throw new Error(
-    'Unrecognised card season; no stone was used.'
-  );
+  const season = catalogue.seasonNumber(card.season ?? card.cardSeason ?? 0);
+  if (season === null) throw new Error("Unrecognised card season; no stone was used.");
+  return season;
 }
 
 function eventOf(card) {
@@ -69,7 +57,7 @@ function eventOf(card) {
 
 function label(card, season) {
   return eventOf(card)
-    ? `🎃 ${card.show || card.appearance || card.event}`
+    ? `${eventRules.get(card.event)?.emoji || "🎉"} ${card.appearance || card.show || card.event}`
     : `S${season}`;
 }
 
@@ -263,9 +251,7 @@ async function run(source, args = []) {
       const season = seasonOf(owned);
 
       const pool =
-        season === 1
-          ? season1Cards
-          : cards;
+        catalogue.getSeasonCards(season);
 
       const matches = pool.filter(
         card =>
@@ -293,6 +279,10 @@ async function run(source, args = []) {
       const tier = String(old.tier)
         .trim()
         .toLowerCase();
+
+      if (String(old?.tier || owned.tier).toLowerCase() === "mythical") {
+        throw new Error("Mythical cards cannot be transformed; no stone was used.");
+      }
 
       // Same season, same tier, same event.
       // Ordinary cards cannot become event cards.
@@ -322,18 +312,9 @@ async function run(source, args = []) {
 
       // Match S0 counters including legacy documents
       // that have no season field.
-      const query =
-        season === 1
-          ? {
-              cardId: next.id,
-              season: 1
-            }
-          : {
-              cardId: next.id,
-              season: {
-                $nin: [1, '1', 's1', 'S1']
-              }
-            };
+      const query = season === 0
+        ? { cardId: next.id, $or: [{ season: 0 }, { season: "0" }, { season: "s0" }, { season: { $exists: false } }] }
+        : { cardId: next.id, season };
 
       const counter = documentFrom(
         await serials.findOneAndUpdate(
@@ -503,3 +484,5 @@ module.exports = {
   executeSlash: interaction => run(interaction),
   slashExecute: interaction => run(interaction)
 };
+
+module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

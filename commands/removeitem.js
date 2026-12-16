@@ -1,6 +1,8 @@
+const eventRules = require("../utils/events");
 const connectDB = require("../database");
 
 function formatItemName(item) {
+  if (eventRules.itemInfo(item)) return eventRules.itemInfo(item).name;
   return item
     .split("_")
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
@@ -73,3 +75,6 @@ module.exports = {
     );
   }
 };
+
+
+module.exports = require("../utils/commandRuntime")(module.exports, { legacy: true });

@@ -242,3 +242,5 @@ module.exports = {
   slash: execute,
   run: execute
 };
+
+module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

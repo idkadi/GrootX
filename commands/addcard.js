@@ -1,3 +1,5 @@
+const eventRules = require("../utils/events");
+const gxEmojis = require("../data/emojis");
 const {
   EmbedBuilder,
   SlashCommandBuilder
@@ -6,8 +8,8 @@ const {
 const connectDB = require('../database');
 
 const SEASON_EMOJIS = {
-  0: '<:Season0:1555956910560256082>',
-  1: '<:Season1:1555956879576793130>'
+  0: gxEmojis.seasons[0],
+  1: gxEmojis.seasons[1]
 };
 
 async function execute(source, args = []) {
@@ -170,13 +172,7 @@ async function execute(source, args = []) {
           .slice(0, 100)
       : '';
 
-    const eventText = event
-      ? `\n🎃 **${
-          /halloween/i.test(event)
-            ? 'Halloween 26'
-            : event
-        }**`
-      : '';
+    const eventText = event ? `\n${eventRules.get(event)?.emoji || "🎉"} **${eventRules.get(event)?.shortName || event}**` : "";
 
     const serialText = card.serial != null
       ? ` • #${card.serial}`
@@ -230,3 +226,5 @@ module.exports = {
   slash: execute,
   run: execute
 };
+
+module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

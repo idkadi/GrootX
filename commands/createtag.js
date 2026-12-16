@@ -34,3 +34,5 @@ module.exports = {
     return message.reply(`✅ Created tag **${tagName}** ${emoji}`);
   }
 };
+
+module.exports = require("../utils/commandRuntime")(module.exports, { legacy: true });

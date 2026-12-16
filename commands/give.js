@@ -1,3 +1,4 @@
+const eventRules = require("../utils/events");
 const {
   EmbedBuilder,
   ActionRowBuilder,
@@ -7,8 +8,8 @@ const {
   SlashCommandBuilder
 } = require('discord.js');
 
-const cards = require('../data/cards');
-const season1 = require('../data/season1');
+const cards = require("../utils/cardCatalogue").getSeasonCards(0);
+const season1 = require("../utils/cardCatalogue").getSeasonCards(1);
 const connectDB = require('../database');
 const renderCard = require('../utils/renderCard');
 
@@ -57,7 +58,7 @@ function resolveCard(owned) {
     throw new Error('Unrecognised card season.');
   }
 
-  const pool = season === 1 ? season1 : cards;
+  const pool = require("../utils/cardCatalogue").getSeasonCards(season);
 
   const matches = pool.filter(
     card =>
@@ -103,7 +104,7 @@ function resolveCard(owned) {
     },
 
     label: eventId
-      ? `${String(eventId).toLowerCase() === 'winter2026' ? '❄️' : String(eventId).toLowerCase() === 'halloween2026' ? '🎃' : '🎴'} ${info.show || info.appearance || eventId}`
+      ? `${eventRules.get(eventId)?.emoji || '🎴'} ${info.show || info.appearance || eventId}`
       : `Season ${season}`
   };
 }
@@ -504,3 +505,5 @@ module.exports = {
   executeSlash,
   slashExecute: executeSlash
 };
+
+module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

@@ -1,4 +1,5 @@
-const cards = require("../data/season1");
+const CURRENT_SEASON = require("../data/game").currentSeason;
+const cards = require("../utils/cardCatalogue").getSeasonCards(CURRENT_SEASON);
 const { AttachmentBuilder } = require("discord.js");
 const renderCard = require("../utils/renderCard");
 
@@ -18,8 +19,8 @@ module.exports = {
       return message.reply("❌ Card not found.");
     }
 
-    if (!card.rawImage && !card.image) {
-      return message.reply("❌ This card has no image/rawImage.");
+    if (!card.image) {
+      return message.reply("❌ This card has no image.");
     }
 
     try {
@@ -35,7 +36,9 @@ module.exports = {
       });
     } catch (err) {
       console.error(err);
-      return message.reply("❌ Failed to render card. Check rawImage path.");
+      return message.reply("❌ Failed to render card. Check image path.");
     }
   }
 };
+
+module.exports = require("../utils/commandRuntime")(module.exports, { legacy: true });

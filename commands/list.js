@@ -1,4 +1,5 @@
-const cards = require("../data/cards");
+const gxEmojis = require("../data/emojis");
+const cards = require("../utils/cardCatalogue").getSeasonCards(0);
 
 const {
   EmbedBuilder,
@@ -8,30 +9,7 @@ const {
 } = require("discord.js");
 
 // CUSTOM RARITY EMOJIS
-function getTierEmoji(tier) {
-
-  switch (tier.toLowerCase()) {
-
-    case "common":
-      return "<:common:1504510702956839033>";
-
-    case "uncommon":
-      return "<:uncommon:1504510929210052698>";
-
-    case "rare":
-      return "<:rare:1504510606718275764>";
-
-    case "epic":
-      return "<:epic:1504510771214680175>";
-
-    case "legendary":
-      return "<:legendary:1504511435974377552>";
-
-    default:
-      return "❓";
-  }
-
-}
+function getTierEmoji(tier) { return require("../data/emojis").tiers[String(tier || "").toLowerCase()] || "🎴"; }
 
 module.exports = {
 
@@ -215,3 +193,5 @@ module.exports = {
   }
 
 };
+
+module.exports = require("../utils/commandRuntime")(module.exports, { legacy: true });

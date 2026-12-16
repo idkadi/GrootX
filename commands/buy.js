@@ -1,3 +1,5 @@
+const eventRules = require("../utils/events");
+const gxEmojis = require("../data/emojis");
 const {
   EmbedBuilder,
   SlashCommandBuilder
@@ -29,29 +31,24 @@ const storeItems = {
   page: {
     currency: "coins",
     cost: 1500
-  },
-  winter_pack: {
-    currency: "grootcane",
-    cost: 3000
   }
 };
 
-const currencies = {
-  coins: "<:grootcoin:1504742213110861834> Coins",
-  chips: "<:chipslogo:1519287944421048320> Ultron Chips",
-  grootcane: "<:grootcane:1576907932975628389> Grootcanes"
-};
+for (const event of eventRules.all()) {
+  if (event.pack && event.currency && Number.isFinite(event.pack.price)) {
+    storeItems[event.pack.key] = { currency: event.currency.key, cost: event.pack.price, event: event.id };
+  }
+}
 
-const itemName = item =>
-  item === "winter_pack"
-    ? "Winter Card Pack"
-    : item
-        .split("_")
-        .map(word => word[0].toUpperCase() + word.slice(1))
-        .join(" ");
+const currencies = {
+  coins: `${gxEmojis.currencies.coins} Coins`,
+  chips: `${gxEmojis.currencies.ultronChips} Ultron Chips`,
+  ...Object.fromEntries(eventRules.all().filter(e=>e.currency).map(e=>[e.currency.key, `${e.currency.emoji} ${e.currency.name}`]))
+};
+const itemName = item => eventRules.itemInfo(item)?.name || item.split("_").map(w=>w[0].toUpperCase()+w.slice(1)).join(" ");
 
 const normalizeItem = value =>
-  String(value || "")
+  String(value ?? "")
     .trim()
     .toLowerCase()
     .replace(/[\s-]+/g, "_");
@@ -125,8 +122,8 @@ async function execute(message, args = []) {
       );
     }
 
-    if (item === "winter_pack" && !(Date.now() >= Date.parse("2026-12-01T00:00:00+05:30") && Date.now() < Date.parse("2027-01-01T00:00:00+05:30"))) {
-      return reply("❄️ Winter Packs can be purchased during December 2026 (IST).");
+    if (storeItems[item].event && !eventRules.active(storeItems[item].event)) {
+      return reply("❌ This event pack is not currently available for purchase.");
     }
 
     const { currency, cost } = storeItems[item];
@@ -144,17 +141,17 @@ async function execute(message, args = []) {
       await session.withTransaction(async () => {
         let paid;
 
-        if (currency === "grootcane") {
+        if (!!eventRules.itemInfo(currency)) {
           // Deduct grootcane and grant packs in the same document update.
           paid = await inventory.updateOne(
             {
               userId: user.id,
-              "items.grootcane": { $gte: total }
+              [`items.${currency}`]: { $gte: total }
             },
             {
               $inc: {
-                "items.grootcane": -total,
-                "items.winter_pack": quantity
+                [`items.${currency}`]: -total,
+                [`items.${item}`]: quantity
               }
             },
             { session }
@@ -251,7 +248,7 @@ async function execute(message, args = []) {
 
     const embed = new EmbedBuilder()
       .setColor(
-        currency === "grootcane" ? 0x80dfff : 0x00ff99
+        !!eventRules.itemInfo(currency) ? 0x80dfff : 0x00ff99
       )
       .setTitle("🛒 Purchase Successful")
       .setDescription(
@@ -326,3 +323,5 @@ module.exports = {
   slash: execute,
   run: execute
 };
+
+module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

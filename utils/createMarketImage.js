@@ -1,3 +1,4 @@
+const CURRENT_SEASON = require("../data/game").currentSeason;
 const {
   createCanvas,
   loadImage
@@ -39,7 +40,7 @@ async function createMarketImage(cards) {
   ctx.textAlign = "center";
 
   ctx.fillText(
-    "GrootX Daily Market • Season 1",
+    `GrootX Daily Market • Season ${CURRENT_SEASON}`,
     width / 2,
     45
   );
@@ -77,14 +78,14 @@ async function createMarketImage(cards) {
       await renderCard(
         {
           ...card,
-          season: 1
+          season: card.season ?? CURRENT_SEASON
         },
 
         card.serial ??
         card.tier.toUpperCase(),
 
         {
-          season: 1
+          season: card.season ?? CURRENT_SEASON
         }
       );
 

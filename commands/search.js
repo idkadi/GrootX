@@ -1,5 +1,8 @@
-const season0 = require('../data/cards');
-const season1 = require('../data/season1');
+const eventRules = require("../utils/events");
+const seriesRules = require("../utils/series");
+const gxEmojis = require("../data/emojis");
+const season0 = require("../utils/cardCatalogue").getSeasonCards(0);
+const season1 = require("../utils/cardCatalogue").getSeasonCards(1);
 
 const {
   EmbedBuilder,
@@ -12,11 +15,12 @@ const {
 const connectDB = require('../database');
 
 const rarityEmojis = {
-  common: '<:common:1504510702956839033>',
-  uncommon: '<:uncommon:1504510929210052698>',
-  rare: '<:rare:1504510606718275764>',
-  epic: '<:epic:1504510771214680175>',
-  legendary: '<:legendary:1504511435974377552>'
+  common: gxEmojis.tiers.common,
+  uncommon: gxEmojis.tiers.uncommon,
+  rare: gxEmojis.tiers.rare,
+  epic: gxEmojis.tiers.epic,
+  legendary: gxEmojis.tiers.legendary,
+  mythical: gxEmojis.tiers.mythical
 };
 
 const CARDS_PER_PAGE = 10;
@@ -42,17 +46,7 @@ function seasonOf(value) {
   return match ? Number(match[1]) : null;
 }
 
-function eventName(value) {
-  if (compact(value) === 'winter2026') {
-    return 'Winter 26';
-  }
-
-  if (compact(value) === 'halloween2026') {
-    return 'Halloween 26';
-  }
-
-  return String(value || '');
-}
+function eventName(value) { return eventRules.get(value)?.name || String(value || ""); }
 
 const catalogs = new Map([
   [0, season0],
@@ -196,7 +190,7 @@ async function run(
         const { card, entry } = item;
 
         if (searchType === 'name') {
-          return normalize(card.name).includes(searchValue);
+          return [card.name, ...(card.aka || [])].some(name => require('../utils/cardCatalogue').textKey(name).includes(require('../utils/cardCatalogue').textKey(searchValue)));
         }
 
         if (searchType === 'show') {
@@ -208,7 +202,8 @@ async function run(
             : card.show || card.appearance || '';
 
           return (
-            compact(series).includes(compact(searchValue)) ||
+            seriesRules.key(series).includes(seriesRules.key(searchValue)) ||
+            seriesRules.key(series) === seriesRules.key(seriesRules.resolve(searchValue, [...catalogs.values()].flat()) || "") ||
             (
               event &&
               compact(event).includes(compact(searchValue))
@@ -248,11 +243,7 @@ async function run(
             ? eventName(event)
             : card.show || card.appearance || 'Unknown series';
 
-          const tier = compact(event) === 'winter2026'
-            ? '❄️'
-            : compact(event) === 'halloween2026'
-              ? '🎃'
-              : rarityEmojis[normalize(card.tier)] || '🎴';
+          const tier = eventRules.cardEmoji(card, entry);
 
           const tag = tagFor(entry);
 
@@ -414,3 +405,5 @@ module.exports = {
     );
   }
 };
+
+module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

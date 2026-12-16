@@ -1,3 +1,6 @@
+const cardAssets = require("./cardAssets");
+const cardDesigns = require("../data/cardDesigns");
+const eventRules = require("./events");
 const {
   createCanvas,
   loadImage,
@@ -80,9 +83,9 @@ async function renderCard(
 
   // Ownership is authoritative when supplied.
   // The fallback supports callers passing a merged owned card.
-  const frameId = ownedCard
-    ? ownedCard.frameId
-    : card.frameId;
+  const frameId = cardAssets.canFrame(card)
+    ? (ownedCard ? ownedCard.frameId : card.frameId)
+    : null;
 
   const frameList = Array.isArray(frames)
     ? frames
@@ -110,12 +113,8 @@ async function renderCard(
     );
   }
 
-  const eventKey = String(ownedCard?.event || card.event || card.series || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
-  const isHalloween = ["halloween2026", "halloween26"].includes(eventKey);
-  const isWinter = ["winter2026", "winter26"].includes(eventKey);
-
   // S0 without a custom frame keeps its original style.
-  if (season === 0 && !equippedFrame && !isHalloween && !isWinter) {
+  if (cardDesigns.seasons[season]?.legacy && !equippedFrame && !eventRules.cardEvent(card, ownedCard || {})) {
     const W = 1054;
     const H = 1492;
 
@@ -134,18 +133,13 @@ async function renderCard(
     const tierColor =
       tierColors[tier] || tierColors.common;
 
-    if (!card.rawImage) {
+    if (!card.image) {
       throw new Error(
-        `Season 0 card ${card.id} is missing rawImage.`
+        `Season 0 card ${card.id} is missing image.`
       );
     }
 
-    const imagePath = path.join(
-      __dirname,
-      "..",
-      "images",
-      card.rawImage
-    );
+    const imagePath = cardAssets.imagePath(card);
 
     const rawImage = await cachedAsset(imagePath);
     const canvas = createCanvas(W, H);
@@ -296,18 +290,13 @@ async function renderCard(
   const canvas = createCanvas(W, H);
   const ctx = canvas.getContext("2d");
 
-  if (!card.rawImage) {
+  if (!card.image) {
     throw new Error(
-      `Card ${card.id} is missing rawImage.`
+      `Card ${card.id} is missing image.`
     );
   }
 
-  const imagePath = path.join(
-    __dirname,
-    "..",
-    "images",
-    card.rawImage
-  );
+  const imagePath = cardAssets.imagePath(card);
 
   const rawImage = await cachedAsset(imagePath);
 
@@ -339,32 +328,8 @@ async function renderCard(
       )
     : null;
 
-  const event = String(
-    ownedCard?.event || card.event || ""
-  ).trim().toLowerCase();
-
-  if (!framePath && (isHalloween || isWinter)) {
-    framePath = path.join(
-      __dirname,
-      "..",
-      "images",
-      "default",
-      isWinter ? "winter26.png" : "halloween26.png"
-    );
-  }
-
   if (!framePath) {
-    const tier = String(
-      card.tier || "common"
-    ).toLowerCase();
-
-    framePath = path.join(
-      __dirname,
-      "..",
-      "images",
-      "default",
-      `${tier}.png`
-    );
+    framePath = cardAssets.defaultFrame({ ...card, event: ownedCard?.event || card.event }, season);
   }
 
   const frameImage = await cachedAsset(framePath);
@@ -372,17 +337,10 @@ async function renderCard(
 
   // Coordinates are measured on the supplied 1054 × 1492 frame assets.
   // Each box excludes its divider, side decorations, and star row.
-  const layouts = {
-    common:    { x: 170, width: 714, top: 1110, bottom: 1300, name: 68, detail: 38, color: "#FFFFFF" },
-    uncommon:  { x: 170, width: 714, top: 1110, bottom: 1300, name: 68, detail: 38, color: "#FFFFFF" },
-    rare:      { x: 180, width: 694, top: 1110, bottom: 1295, name: 68, detail: 38, color: "#FFFFFF" },
-    epic:      { x: 175, width: 704, top: 1140, bottom: 1310, name: 66, detail: 36, color: "#FFFFFF" },
-    legendary: { x: 185, width: 684, top: 1140, bottom: 1305, name: 68, detail: 38, color: "#FFFFFF" },
-    winter:    { x: 205, width: 644, top: 1140, bottom: 1340, name: 74, detail: 42, color: "#FFFFFF" },
-    halloween: { x: 205, width: 644, top: 1140, bottom: 1340, name: 74, detail: 42, color: "#FFFFFF" }
-  };
+  const layouts = cardDesigns.layouts;
   const tier = String(card.tier || "common").trim().toLowerCase();
-  const defaultLayout = layouts[!equippedFrame && isWinter ? "winter" : !equippedFrame && isHalloween ? "halloween" : tier] || layouts.common;
+  const definition = eventRules.cardEvent(card, ownedCard || {});
+  const defaultLayout = layouts[!equippedFrame && definition ? (definition.layout || "event") : tier] || layouts.common;
   // Custom frames may define textLayout using the same fields in data/frames.
   const layout = { ...defaultLayout, ...(equippedFrame?.textLayout || {}) };
   const name = String(card.name || "UNKNOWN").trim().toUpperCase();
@@ -435,7 +393,7 @@ async function renderCard(
   let y = layout.top + (panelHeight - totalHeight) / 2;
   for (const block of [nameBlock, detailBlock]) {
     ctx.font = `700 ${block.size}px Oswald`;
-    const glowName = block === nameBlock && (tier === "legendary" || isHalloween || isWinter);
+    const glowName = block === nameBlock && (tier === "legendary" || tier === "mythical" || !!definition);
     ctx.shadowColor = glowName ? "rgba(255,255,255,0.95)" : "rgba(0,0,0,0.9)";
     ctx.shadowBlur = glowName ? 14 : 3;
     for (const line of block.lines) {
@@ -460,7 +418,7 @@ async function renderCard(
 
 // Existing callers still receive PNG buffers. Battle callers skip PNG round trips.
 renderCard.thumbnail = function(card, serial, ownedCard, width, height) {
-  const printed = [card.id, card.rawImage, card.name, card.appearance, card.show,
+  const printed = [card.id, card.image, card.name, card.appearance, card.show,
     card.movie, card.tier, card.season, card.event, card.series, card.frameId];
   const ownership = ownedCard == null ? null : [ownedCard.season,
     ownedCard.cardSeason, ownedCard.frameId, ownedCard.event];

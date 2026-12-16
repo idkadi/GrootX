@@ -1,3 +1,5 @@
+const eventRules = require("../utils/events");
+const gxEmojis = require("../data/emojis");
 const {
   EmbedBuilder,
   ActionRowBuilder,
@@ -6,13 +8,13 @@ const {
   SlashCommandBuilder
 } = require("discord.js");
 
-const season0Cards = require("../data/cards");
-const season1Cards = require("../data/season1");
+const season0Cards = require("../utils/cardCatalogue").getSeasonCards(0);
+const season1Cards = require("../utils/cardCatalogue").getSeasonCards(1);
 const connectDB = require("../database");
 
 const SEASON_EMOJIS = [
-  "<:Season0:1555956910560256082>",
-  "<:Season1:1555956879576793130>"
+  gxEmojis.seasons[0],
+  gxEmojis.seasons[1]
 ];
 
 const PER_PAGE = 12;
@@ -46,7 +48,7 @@ function buildSeries(cards, season, ownedKeys) {
         name,
         total: 0,
         owned: 0,
-        halloween: false
+        event: null
       });
     }
 
@@ -57,9 +59,7 @@ function buildSeries(cards, season, ownedKeys) {
       group.owned++;
     }
 
-    if (card.event === "halloween2026") {
-      group.halloween = true;
-    }
+    if (card.event) group.event = eventRules.get(card.event);
   }
 
   return [...groups.values()].sort(
@@ -161,8 +161,8 @@ async function execute(message) {
 
           const icon = done
             ? "✅"
-            : book.halloween
-              ? "🎃"
+            : book.event
+              ? book.event.emoji
               : "📖";
 
           return (
@@ -337,3 +337,5 @@ module.exports = {
   slash: execute,
   run: execute
 };
+
+module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

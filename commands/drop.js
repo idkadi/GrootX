@@ -1,14 +1,11 @@
-const cards = require("../data/season1");
+const eventRules = require("../utils/events");
+const game = require("../data/game");
+const gxEmojis = require("../data/emojis");
+const cards = require("../utils/cardCatalogue").getSeasonCards(game.currentSeason);
 
-const SEASON = 1;
+const SEASON = game.currentSeason;
 const activeDroppers = new Set();
 const activeClaimers = globalThis[Symbol.for("grootx.claimLocks")] ??= new Set();
-const WINTER_EVENT = "winter2026";
-const GROOTCANE_EMOJI = "<:grootcane:1576907932975628389>";
-
-const WINTER_START = Date.parse("2026-12-01T00:00:00+05:30");
-const WINTER_END = Date.parse("2027-01-01T00:00:00+05:30");
-
 const {
   ActionRowBuilder,
   ButtonBuilder,
@@ -19,59 +16,8 @@ const {
 const createDropImage = require("../utils/createDropImage");
 const connectDB = require("../database");
 
-function isWinterCard(card) {
-  return card.event === WINTER_EVENT;
-}
-
-function isWinterActive(now = Date.now()) {
-  return now >= WINTER_START && now < WINTER_END;
-}
-
-function rollGrootcaneReward(random = Math.random, now = Date.now()) {
-  if (!isWinterActive(now) || random() >= 0.10) return 0;
-  return 30 + Math.floor(random() * 221);
-}
-
-function getTierEmoji(tier) {
-  switch (String(tier || "").toLowerCase()) {
-    case "common":
-      return "<:common:1504510702956839033>";
-    case "uncommon":
-      return "<:uncommon:1504510929210052698>";
-    case "rare":
-      return "<:rare:1504510606718275764>";
-    case "epic":
-      return "<:epic:1504510771214680175>";
-    case "legendary":
-      return "<:legendary:1504511435974377552>";
-    default:
-      return "❓";
-  }
-}
-
-function getCardEmoji(card) {
-  return isWinterCard(card) ? "❄️" : getTierEmoji(card.tier);
-}
-
-function getRandomTier(now = Date.now()) {
-  const chance = Math.random() * 100;
-
-  const winterAvailable =
-    isWinterActive(now) && cards.some(isWinterCard);
-
-  // Common 57.5%, Uncommon 27.5%, Rare 10%,
-  // Epic 2.2%, Legendary 0.3%, Winter 2.5%.
-  // Winter cards receive 1%; outside the event, Common returns to 60%.
-  const common = winterAvailable ? 59 : 60;
-
-  if (chance < common) return "common";
-  if (chance < common + 27.5) return "uncommon";
-  if (chance < common + 37.5) return "rare";
-  if (chance < common + 39.7) return "epic";
-  if (chance < common + 40) return "legendary";
-
-  return "winter";
-}
+function getCardEmoji(card) { return eventRules.cardEmoji(card); }
+function getRandomTier(now = Date.now()) { return eventRules.rollTier(Math.random, now, cards); }
 
 async function generateUniqueCode(collectionsCol) {
   const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
@@ -127,19 +73,8 @@ function pickWithoutRecent(
 ) {
   const isSameCard = (a, b) => Number(a.id) === Number(b.id);
 
-  // Event cards never enter ordinary tier pools.
-  const regularCards = cards.filter(card => !card.event);
-
-  const pool = rarity === "winter"
-    ? (
-        isWinterActive(now)
-          ? cards.filter(isWinterCard)
-          : []
-      )
-    : regularCards.filter(
-        card =>
-          String(card.tier || "").toLowerCase() === rarity
-      );
+  const pool = eventRules.poolFor(rarity, now, cards);
+  const regularCards = cards.filter(card => !card.event && card.tier !== "mythical");
 
   const notInDrop = card =>
     !dropCards.some(dropped => isSameCard(dropped, card));
@@ -431,7 +366,11 @@ module.exports = {
         .fill(null)
         .map(() => new Set());
 
+      const eligible = new Set(eventRules.dropPools(now, cards).filter(p => p.rate > 0).flatMap(p => p.cards.map(c => c.id)));
+      if (eligible.size < cardsToDrop) throw new Error("Not enough eligible cards to make a drop.");
+      let selectionAttempts = 0;
       while (dropCards.length < cardsToDrop) {
+        if (++selectionAttempts > 1000) throw new Error("Could not select distinct drop cards.");
         const rarity = getRandomTier(now);
 
         const randomCard = pickWithoutRecent(
@@ -477,7 +416,7 @@ module.exports = {
         renderedCards.map(card => ({
           id: card.id,
           name: card.name,
-          rawImage: card.rawImage,
+          image: card.image,
           tier: card.tier,
           season: card.season
         }))
@@ -529,8 +468,8 @@ module.exports = {
 
       const dropText =
         (
-          dropCards.some(isWinterCard)
-            ? "❄️ **Special Winter Drop!**\n"
+          dropCards.some(card => !!card.event)
+            ? "🎉 **Special Event Drop!**\n"
             : "🎴 **A New Drop Has Appeared!**\n"
         ) +
         "\u200B\n" +
@@ -754,19 +693,9 @@ module.exports = {
             { upsert: true }
           );
 
-          let grootcaneClaimReward = rollGrootcaneReward(Math.random, claimNow);
-          if (grootcaneClaimReward > 0) {
-            try {
-            await inventoryCol.updateOne(
-              { userId: claimerId },
-              { $inc: { "items.grootcane": grootcaneClaimReward } },
-              { upsert: true }
-            );
-            } catch (error) {
-              grootcaneClaimReward = 0;
-              console.error("[DROP] Grootcane claim reward failed:", error);
-            }
-          }
+          let claimRewards = eventRules.randomRewards("claim", Math.random, claimNow);
+          try { await eventRules.grant(db, claimerId, claimRewards); }
+          catch (error) { claimRewards = {}; console.error("[DROP] Event claim reward failed:", error); }
 
           row.components[index]
             .setDisabled(true)
@@ -813,8 +742,8 @@ module.exports = {
               `#${serial} • ${code}!`;
           }
 
-          if (grootcaneClaimReward > 0) {
-            claimText += `\n${GROOTCANE_EMOJI} Found **${grootcaneClaimReward} Grootcanes** while claiming!`;
+          if (Object.keys(claimRewards).length) {
+            claimText += "\n" + eventRules.rewardLines(claimRewards).join("\n");
           }
 
           if (usedExtraGrab) {
@@ -839,37 +768,15 @@ module.exports = {
         );
       });
 
-      // One Grootcane roll per successfully posted drop.
-      // The dropper receives the reward, including on extra drops.
-      const grootcaneReward = rollGrootcaneReward(Math.random, now);
-
-      if (grootcaneReward > 0) {
-        try {
-          await inventoryCol.updateOne(
-            { userId },
-            {
-              $inc: {
-                "items.grootcane": grootcaneReward
-              }
-            },
-            { upsert: true }
-          );
-
-          await dropMessage.reply({
-            content:
-              `${GROOTCANE_EMOJI} <@${userId}> found ` +
-              `**${grootcaneReward} Grootcanes** while dropping!`,
-            allowedMentions: {
-              users: [userId],
-              repliedUser: false
-            }
-          }).catch(error =>
-            console.error("[DROP] Grootcane notice failed:", error)
-          );
-        } catch (error) {
-          console.error("[DROP] Grootcane reward failed:", error);
-        }
-      }
+      // One event reward roll per successfully posted drop.
+      try {
+        const rewards = eventRules.randomRewards("drop", Math.random, now);
+        await eventRules.grant(db, userId, rewards);
+        if (Object.keys(rewards).length) await dropMessage.reply({
+          content: `<@${userId}> found rewards while dropping!\n` + eventRules.rewardLines(rewards).join("\n"),
+          allowedMentions: { users: [userId], repliedUser: false }
+        }).catch(error => console.error("[DROP] Reward notice failed:", error));
+      } catch (error) { console.error("[DROP] Event reward failed:", error); }
     } catch (error) {
       console.error(
         "[DROP] ❌ DROP COMMAND FAILED:",
@@ -888,3 +795,6 @@ module.exports = {
     }
   }
 };
+
+module.exports.executeSlash = module.exports.execute;
+module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

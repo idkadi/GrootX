@@ -1,3 +1,5 @@
+const eventRules = require("../utils/events");
+const gxEmojis = require("../data/emojis");
 const {
   EmbedBuilder,
   SlashCommandBuilder
@@ -17,11 +19,12 @@ const ALIASES = {
 };
 
 const EMOJIS = {
-  groot_candy: '<:grootcandy:1555950722816675870>',
-  halloween_pack: '<:halloweenpack:1555956375979425963>'
+  groot_candy: gxEmojis.currencies.grootcandy,
+  halloween_pack: gxEmojis.packs.halloween
 };
 
 function formatName(item) {
+  if (eventRules.itemInfo(item)) return eventRules.itemInfo(item).name;
   return item
     .split('_')
     .map(word =>
@@ -284,3 +287,5 @@ module.exports = {
   slash: execute,
   run: execute
 };
+
+module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

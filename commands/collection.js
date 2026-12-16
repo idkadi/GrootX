@@ -1,5 +1,8 @@
-const season0Cards = require("../data/cards");
-const season1Cards = require("../data/season1");
+const eventRules = require("../utils/events");
+const catalogue = require("../utils/cardCatalogue");
+const gxEmojis = require("../data/emojis");
+const season0Cards = require("../utils/cardCatalogue").getSeasonCards(0);
+const season1Cards = require("../utils/cardCatalogue").getSeasonCards(1);
 
 const {
   EmbedBuilder,
@@ -16,56 +19,17 @@ const renderCard = require("../utils/renderCard");
 const path = require("path");
 
 const SEASON_EMOJIS = [
-  "<:Season0:1555956910560256082>",
-  "<:Season1:1555956879576793130>"
+  gxEmojis.seasons[0],
+  gxEmojis.seasons[1]
 ];
 
-const isHalloween = (card, entry = {}) =>
-  (entry.event || card.event) === "halloween2026";
+const cardEmoji = (card, entry) => eventRules.cardEmoji(card, entry);
 
-const isWinter = (card, entry = {}) =>
-  (entry.event || card.event) === "winter2026";
+function getTierEmoji(tier) { return require("../data/emojis").tiers[String(tier || "").toLowerCase()] || "🎴"; }
 
-const cardEmoji = (card, entry) =>
-  isWinter(card, entry) ? "❄️" : isHalloween(card, entry) ? "🎃" : getTierEmoji(card.tier);
-
-function getTierEmoji(tier) {
-  switch (String(tier || "").toLowerCase()) {
-    case "common":
-      return "<:common:1504510702956839033>";
-    case "uncommon":
-      return "<:uncommon:1504510929210052698>";
-    case "rare":
-      return "<:rare:1504510606718275764>";
-    case "epic":
-      return "<:epic:1504510771214680175>";
-    case "legendary":
-      return "<:legendary:1504511435974377552>";
-    default:
-      return "❓";
-  }
-}
-
-function getSeason(entry) {
-  // Legacy collection records count as Season 0.
-  return Number(entry?.season ?? 0);
-}
-
-function getSeasonEmoji(season) {
-  return SEASON_EMOJIS[Number(season) === 1 ? 1 : 0];
-}
-
-function getCardFromEntry(entry) {
-  if (!entry) return null;
-
-  const database = getSeason(entry) === 1
-    ? season1Cards
-    : season0Cards;
-
-  return database.find(
-    card => Number(card.id) === Number(entry.cardId)
-  );
-}
+function getSeason(entry) { return catalogue.seasonNumber(entry?.season ?? entry?.cardSeason ?? 0); }
+function getSeasonEmoji(season) { return gxEmojis.seasons[season] || "🎴"; }
+function getCardFromEntry(entry) { return catalogue.getCardData(entry); }
 
 module.exports = {
   name: "collection",
@@ -78,12 +42,7 @@ module.exports = {
       option
         .setName("s")
         .setDescription("Season or event filter")
-        .addChoices(
-          { name: "Season 0", value: "0" },
-          { name: "Season 1", value: "1" },
-          { name: "Halloween", value: "halloween" },
-          { name: "Winter", value: "winter" }
-        )
+        .addChoices(...catalogue.seasons().map(n=>({name:`Season ${n}`,value:String(n)})), ...eventRules.eventChoices())
     )
     .addStringOption(option =>
       option
@@ -153,30 +112,12 @@ module.exports = {
         userTags[String(tag.code).toLowerCase()] = tag.emoji;
       }
 
-      const validTiers = [
-        "common",
-        "uncommon",
-        "rare",
-        "epic",
-        "legendary"
-      ];
+      const validTiers = require("../data/game").tiers;
 
       let tierFilter = null;
       let seasonFilter = "all";
 
-      if (
-        args.some(argument =>
-          ["halloween", "halloween2026"].includes(
-            argument.toLowerCase()
-          )
-        )
-      ) {
-        seasonFilter = "halloween";
-      }
 
-      if (args.some(argument => ["winter", "winter2026"].includes(argument.toLowerCase()))) {
-        seasonFilter = "winter";
-      }
 
       const imageCache = new Map();
 
@@ -212,6 +153,12 @@ module.exports = {
         }
       }
 
+      for (const arg of args) {
+        const event = eventRules.get(arg);
+        if (event) seasonFilter = event.id;
+        else if (/^(?:s|season)?\d+$/i.test(arg)) seasonFilter = String(catalogue.seasonNumber(arg));
+      }
+
       let filteredCards = [];
 
       function applyFilters() {
@@ -222,19 +169,12 @@ module.exports = {
 
           const season = getSeason(entry);
 
-          if (seasonFilter === "winter" && !isWinter(card, entry)) {
-            return false;
-          }
+
+          const eventFilter = eventRules.get(seasonFilter);
+          if (eventFilter && eventRules.cardEvent(card, entry)?.id !== eventFilter.id) return false;
 
           if (
-            seasonFilter === "halloween" &&
-            !isHalloween(card, entry)
-          ) {
-            return false;
-          }
-
-          if (
-            ["0", "1"].includes(seasonFilter) &&
+            /^\d+$/.test(seasonFilter) &&
             season !== Number(seasonFilter)
           ) {
             return false;
@@ -341,9 +281,6 @@ module.exports = {
 
             const season = getSeason(entry);
 
-          if (seasonFilter === "winter" && !isWinter(card, entry)) {
-            return false;
-          }
             const savedTag =
               userTags[String(entry.code).toLowerCase()];
 
@@ -373,13 +310,7 @@ module.exports = {
           filterText = "Season 1";
         }
 
-        if (seasonFilter === "halloween") {
-          filterText = "Halloween 2026";
-        }
-
-        if (seasonFilter === "winter") {
-          filterText = "Winter 2026";
-        }
+        if (eventRules.get(seasonFilter)) filterText = eventRules.get(seasonFilter).name;
 
         if (tierFilter) {
           filterText += ` • ${tierFilter}`;
@@ -447,21 +378,6 @@ module.exports = {
         let buffer = imageCache.get(cacheKey);
 
         if (!buffer) {
-          // S0 uses its existing original card image when available.
-          if (season === 0 && card.image) {
-            const image = String(card.image).replace(/\\/g, "/");
-
-            buffer = /^https?:\/\//i.test(image)
-              ? image
-              : path.resolve(
-                  __dirname,
-                  "..",
-                  image.startsWith("images/")
-                    ? image
-                    : `images/${image}`
-                );
-          } else {
-            // S1 preserves equipped frames and Halloween metadata.
             buffer = await renderCard(
               {
                 ...card,
@@ -474,7 +390,6 @@ module.exports = {
                 event: entry.event || card.event
               }
             );
-          }
 
           imageCache.set(cacheKey, buffer);
 
@@ -491,8 +406,8 @@ module.exports = {
           name: imageName
         });
 
-        const frameText = isHalloween(card, entry)
-          ? "Halloween 2026"
+        const frameText = eventRules.cardEvent(card, entry)
+          ? eventRules.cardEvent(card, entry).name
           : entry.frameId
             ? `**#${entry.frameId}**`
             : "Default";
@@ -502,7 +417,7 @@ module.exports = {
           .setTitle(`${getSeasonEmoji(season)} ${card.name}`)
           .setDescription(
             `${cardEmoji(card, entry)} ` +
-            `**${isHalloween(card, entry) ? "Halloween" : card.tier}**\n\n` +
+            `**${eventRules.cardLabel(card, entry)}**\n\n` +
             `Season: **${getSeasonEmoji(season)} Season ${season}**\n` +
             `Series: **${card.appearance || card.show || "Unknown"}**\n` +
             `Serial: **#${entry.serial}**\n` +
@@ -570,41 +485,13 @@ module.exports = {
       function makeSeasonRow() {
         const seasonMenu = new StringSelectMenuBuilder()
           .setCustomId("col_season")
-          .setPlaceholder("Filter by Season")
+          .setPlaceholder("Filter by Season or Event")
           .addOptions([
-            {
-              label: "All Seasons",
-              value: "all",
-              emoji: "🎴",
-              description: "Show Season 0 and Season 1",
-              default: seasonFilter === "all"
-            },
-            {
-              label: "Season 0",
-              value: "0",
-              emoji: SEASON_EMOJIS[0],
-              description: "Show only Season 0 cards",
-              default: seasonFilter === "0"
-            },
-            {
-              label: "Season 1",
-              value: "1",
-              emoji: SEASON_EMOJIS[1],
-              description: "Show only Season 1 cards",
-              default: seasonFilter === "1"
-            },
-            {
-              label: "Halloween 2026",
-              value: "halloween",
-              emoji: "🎃",
-              default: seasonFilter === "halloween"
-            },
-            {
-              label: "Winter 2026",
-              value: "winter",
-              emoji: "❄️",
-              default: seasonFilter === "winter"
-            }
+            { label: "All Seasons", value: "all", emoji: "🎴", default: seasonFilter === "all" },
+            ...catalogue.seasons().map(n => ({ label: `Season ${n}`, value: String(n),
+              emoji: gxEmojis.seasons[n] || "🎴", default: seasonFilter === String(n) })),
+            ...eventRules.all().map(e => ({ label: e.name, value: e.id, emoji: e.emoji,
+              default: seasonFilter === e.id }))
           ]);
 
         return new ActionRowBuilder().addComponents(seasonMenu);
@@ -769,3 +656,5 @@ module.exports.executeSlash = module.exports.execute;
 module.exports.slashExecute = module.exports.execute;
 module.exports.slash = module.exports.execute;
 module.exports.run = module.exports.execute;
+
+module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });
