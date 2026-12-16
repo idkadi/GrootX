@@ -19,5 +19,3 @@ module.exports = {
     return message.reply("✅ All tag databases cleared.");
   }
 };
-
-module.exports = require("../utils/commandRuntime")(module.exports, { legacy: true });

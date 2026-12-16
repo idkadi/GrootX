@@ -1,5 +1,3 @@
-const eventRules = require("../utils/events");
-const gxEmojis = require("../data/emojis");
 const {
   EmbedBuilder
 } = require("discord.js");
@@ -9,27 +7,26 @@ const connectDB =
 
 // ITEM EMOJIS
 function getItemEmoji(item) {
-  if (eventRules.itemInfo(item)) return eventRules.itemInfo(item).emoji;
 
   switch (item) {
 
     case "space_stone":
-      return gxEmojis.stones.space;
+      return "<:space:1504749742683324506>";
 
     case "mind_stone":
-      return gxEmojis.stones.mind;
+      return "<:mind:1504749347592605716>";
 
     case "reality_stone":
-      return gxEmojis.stones.reality;
+      return "<:reality:1504749391645376542>";
 
     case "power_stone":
-      return gxEmojis.stones.power;
+      return "<:power:1504749435177930857>";
 
     case "time_stone":
-      return gxEmojis.stones.time;
+      return "<:time:1504749635829239839>";
 
     case "soul_stone":
-      return gxEmojis.stones.soul;
+      return "<:soul:1504749686911799296>";
 
     default:
       return "💎";
@@ -40,7 +37,6 @@ function getItemEmoji(item) {
 
 // FORMAT NAME
 function formatItemName(item) {
-  if (eventRules.itemInfo(item)) return eventRules.itemInfo(item).name;
 
   return item
 
@@ -178,7 +174,7 @@ module.exports = {
 
           {
             name:
-              (gxEmojis.items.gauntlet + " Gauntlets"),
+              "<:guantlet:1504854241360085066> Gauntlets",
 
             value:
               `${gauntlets}`,
@@ -216,5 +212,3 @@ module.exports = {
   }
 
 };
-
-module.exports = require("../utils/commandRuntime")(module.exports, { legacy: true });

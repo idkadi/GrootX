@@ -1,5 +1,3 @@
-const CURRENT_SEASON = require("../data/game").currentSeason;
-const gxEmojis = require("../data/emojis");
 const fs = require('fs');
 const path = require('path');
 const { randomInt } = require('crypto');
@@ -12,13 +10,13 @@ const {
   SlashCommandBuilder
 } = require('discord.js');
 
-const cards = require("../utils/cardCatalogue").getSeasonCards(CURRENT_SEASON);
+const cards = require('../data/season1');
 const renderCard = require('../utils/renderCard');
 const connectDB = require('../database');
 
-const SEASON = CURRENT_SEASON;
-const SEASON_EMOJI = gxEmojis.seasons[SEASON] || "🎴";
-const LEGENDARY = gxEmojis.tiers.legendary;
+const SEASON = 1;
+const SEASON_EMOJI = '<:Season1:1555956879576793130>';
+const LEGENDARY = '<:legendary:1504511435974377552>';
 
 const ITEMS = [
   'gauntlet',
@@ -172,9 +170,9 @@ async function execute(source) {
         String(card.tier || '').trim().toLowerCase() !== 'legendary' ||
         card.event ||
         !Number.isFinite(Number(card.id)) ||
-        typeof card.image !== 'string' ||
+        typeof card.rawImage !== 'string' ||
         !fs.existsSync(
-          path.join(__dirname, '..', 'images', card.image)
+          path.join(__dirname, '..', 'images', card.rawImage)
         )
       ) {
         continue;
@@ -499,5 +497,3 @@ module.exports = {
   slash: execute,
   run: execute
 };
-
-module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

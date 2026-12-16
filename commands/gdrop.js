@@ -1,7 +1,5 @@
-const eventRules = require("../utils/events");
-const gxEmojis = require("../data/emojis");
-const cards0 = require("../utils/cardCatalogue").getSeasonCards(0);
-const cards1 = require("../utils/cardCatalogue").getSeasonCards(1);
+const cards0 = require("../data/cards");
+const cards1 = require("../data/season1");
 
 const {
   ActionRowBuilder,
@@ -23,8 +21,8 @@ const CODE_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789";
 const CODE_ATTEMPTS = 25;
 
 const SEASONS = [
-  gxEmojis.seasons[0],
-  gxEmojis.seasons[1]
+  "<:Season0:1555956910560256082>",
+  "<:Season1:1555956879576793130>"
 ];
 
 function generateCode() {
@@ -182,14 +180,7 @@ module.exports = {
         );
       }
 
-      if (season !== require("../data/game").currentSeason) {
-        return await reply("❌ Archived season cards can be traded, but cannot be newly dropped.");
-      }
       const card = matches[0];
-      if (card.event && !eventRules.active(card.event)) {
-        return await reply("❌ This event is not active. Its cards cannot be dropped.");
-      }
-      if (card.tier === "mythical") return await reply("❌ Mythical cards cannot be distributed through drops.");
       const cardName = String(card.name).slice(0, 150);
       const event = card.event || null;
 
@@ -216,12 +207,12 @@ module.exports = {
       );
 
       const embed = new EmbedBuilder()
-        .setColor(eventRules.get(event)?.color || 0x57f287)
+        .setColor(event === "halloween2026" ? 0xf28c28 : 0x57f287)
         .setTitle("🎁 Giveaway Drop")
         .setDescription(
           `${SEASONS[season]} **${cardName}**\n` +
           `Season ${season} • Card ID: ${cardId}` +
-          (event ? `\n${eventRules.get(event)?.emoji || "🎉"} ${eventRules.get(event)?.shortName || event}` : "") +
+          (event === "halloween2026" ? "\n🎃 Halloween 26" : "") +
           "\n\nClick below to claim!"
         )
         .setImage("attachment://giveaway.png")
@@ -442,5 +433,3 @@ module.exports.executeSlash = module.exports.execute;
 module.exports.slashExecute = module.exports.execute;
 module.exports.slash = module.exports.execute;
 module.exports.run = module.exports.execute;
-
-module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

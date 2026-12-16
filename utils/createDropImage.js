@@ -6,7 +6,7 @@ const {
 const renderCard =
   require("./renderCard");
 
-const SEASON = require("../data/game").currentSeason;
+const SEASON = 1;
 
 async function createDropImage(cards) {
   const spacing = 24;

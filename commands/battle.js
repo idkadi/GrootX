@@ -9,7 +9,7 @@ const {
 const fs = require("fs");
 const path = require("path");
 
-const cards = require("../utils/cardCatalogue").getSeasonCards(0);
+const cards = require("../data/cards");
 const locations = require("../data/locations");
 const activeBattles = require("../data/activeBattles");
 
@@ -1153,5 +1153,3 @@ module.exports = {
     return interaction.reply({ content: "This battle button expired. Use the latest board.", ephemeral: true });
   }
 };
-
-module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

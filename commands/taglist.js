@@ -79,5 +79,3 @@ module.exports = {
   execute,
   executeSlash: execute
 };
-
-module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

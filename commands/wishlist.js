@@ -1,12 +1,10 @@
-const eventRules = require("../utils/events");
-const gxEmojis = require("../data/emojis");
 const {
   EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle,
   StringSelectMenuBuilder, AttachmentBuilder, SlashCommandBuilder
 } = require("discord.js");
 const connectDB = require("../database");
-const season0Data = require("../utils/cardCatalogue").getSeasonCards(0);
-const season1Data = require("../utils/cardCatalogue").getSeasonCards(1);
+const season0Data = require("../data/cards.js");
+const season1Data = require("../data/season1.js");
 const renderCard = require("../utils/renderCard");
 const path = require("path");
 
@@ -33,17 +31,30 @@ async function wishlistCollection() {
 
 const PER_PAGE = 15;
 const SEASON_EMOJIS = [
-  gxEmojis.seasons[0],
-  gxEmojis.seasons[1]
+  "<:Season0:1555956910560256082>",
+  "<:Season1:1555956879576793130>"
 ];
 
 const toArray = data => Array.isArray(data) ? data : data?.cards || [];
 const databases = [toArray(season0Data), toArray(season1Data)];
 const seasonEmoji = season => SEASON_EMOJIS[Number(season) === 1 ? 1 : 0];
 const appearance = card => card.appearance || card.show || "Unknown";
+const isHalloween = card => card.event === "halloween2026";
+const rarity = card => isHalloween(card)
+  ? "Halloween"
+  : card.tier || card.rarity || "Unknown";
 
-const rarity = card => eventRules.cardLabel(card);
-function cardEmoji(card) { return eventRules.cardEmoji(card); }
+function cardEmoji(card) {
+  if (isHalloween(card)) return "🎃";
+
+  return {
+    common: "<:common:1504510702956839033>",
+    uncommon: "<:uncommon:1504510929210052698>",
+    rare: "<:rare:1504510606718275764>",
+    epic: "<:epic:1504510771214680175>",
+    legendary: "<:legendary:1504511435974377552>"
+  }[String(card.tier || card.rarity || "").toLowerCase()] || "❓";
+}
 
 function normalize(entry) {
   return entry && typeof entry === "object" && !Array.isArray(entry)
@@ -66,6 +77,18 @@ function resolve(entry) {
 }
 
 async function wishlistImage(card) {
+  // S0 image files already contain their original card design.
+  if (card.season === 0 && card.image) {
+    if (/^https?:\/\//i.test(card.image)) return card.image;
+
+    const image = String(card.image).replace(/\\/g, "/");
+    return path.resolve(
+      __dirname,
+      "..",
+      image.startsWith("images/") ? image : `images/${image}`
+    );
+  }
+
   return renderCard(card, "?", {
     season: card.season,
     event: card.event
@@ -73,7 +96,7 @@ async function wishlistImage(card) {
 }
 
 // Spider-Man and Spider Man both match.
-const searchText = value => String(value ?? "")
+const searchText = value => String(value || "")
   .toLowerCase()
   .replace(/[^\p{L}\p{N}]/gu, "");
 
@@ -239,8 +262,8 @@ async function showWishlist(ctx, target) {
   function cards() {
     const list = original.filter(c =>
       filter === "all" ||
-      (eventRules.get(filter)
-        ? c.event === eventRules.get(filter).id
+      (filter === "halloween"
+        ? isHalloween(c)
         : c.season === Number(filter))
     );
 
@@ -301,7 +324,12 @@ async function showWishlist(ctx, target) {
               emoji: SEASON_EMOJIS[1],
               default: filter === "1"
             },
-            ...eventRules.all().map(e => ({ label: e.name, value: e.id, emoji: e.emoji, default: filter === e.id }))
+            {
+              label: "Halloween 2026",
+              value: "halloween",
+              emoji: "🎃",
+              default: filter === "halloween"
+            }
           ])
       ),
 
@@ -865,5 +893,3 @@ module.exports = {
   slash: runSlash,
   run: execute
 };
-
-module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

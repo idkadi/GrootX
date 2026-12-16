@@ -1,6 +1,3 @@
-const eventRules = require("../utils/events");
-const catalogue = require("../utils/cardCatalogue");
-const gxEmojis = require("../data/emojis");
 const {
   ActionRowBuilder,
   AttachmentBuilder,
@@ -11,13 +8,16 @@ const {
   SlashCommandBuilder
 } = require("discord.js");
 
-const season0Cards = require("../utils/cardCatalogue").getSeasonCards(0);
-const season1Cards = require("../utils/cardCatalogue").getSeasonCards(1);
+const season0Cards = require("../data/cards");
+const season1Cards = require("../data/season1");
 
 const renderInfo = require("../utils/Inforender");
 const renderCard = require("../utils/renderCard");
 
-const SEASON_EMOJIS = gxEmojis.seasons;
+const SEASON_EMOJIS = [
+  "<:Season0:1555956910560256082>",
+  "<:Season1:1555956879576793130>"
+];
 
 const toArray = data =>
   Array.isArray(data) ? data : data?.cards || [];
@@ -28,17 +28,18 @@ const databases = [
 ];
 
 const textKey = value =>
-  String(value ?? "")
+  String(value || "")
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]/gu, "");
 
 const appearance = card =>
   card.appearance || card.show || "Unknown";
 
-const eventLabel = card => {
-  const event = eventRules.cardEvent(card);
-  return event ? `${event.emoji} ${event.shortName || event.name}` : card.event || null;
-};
+const halloween = card =>
+  card.event === "halloween2026";
+
+const winter = card => card.event === "winter2026";
+const eventLabel = card => winter(card) ? "❄️ Winter 26" : halloween(card) ? "🎃 Halloween" : null;
 
 const colors = {
   common: 0xcd7f32,
@@ -49,11 +50,40 @@ const colors = {
 };
 
 function searchGroups(query, requestedSeason = null) {
-  const groups = catalogue.infoGroups();
+  const groups = new Map();
+
+  for (const [season, cards] of databases.entries()) {
+    for (const card of cards) {
+      // Keep appearances, rarities and event variants distinct.
+      // Matching S0/S1 cards share one result.
+      const base = [
+        textKey(card.name),
+        textKey(appearance(card)),
+        textKey(card.tier),
+        textKey(card.event)
+      ].join("|");
+
+      let key = base;
+      let suffix = 0;
+
+      while (groups.get(key)?.cards[season]) {
+        key = `${base}|${++suffix}`;
+      }
+
+      if (!groups.has(key)) {
+        groups.set(key, {
+          cards: {},
+          name: card.name
+        });
+      }
+
+      groups.get(key).cards[season] = card;
+    }
+  }
 
   const q = textKey(query);
 
-  return groups
+  return [...groups.values()]
     .filter(group => {
       if (
         requestedSeason !== null &&
@@ -103,7 +133,7 @@ async function execute(message, args = []) {
     const seasonArg = slash
       ? message.options.getString("s")
       : args
-          .find(argument => /^s:\d+$/i.test(argument))
+          .find(argument => /^s:[01]$/i.test(argument))
           ?.slice(2);
 
     const requestedSeason =
@@ -112,7 +142,7 @@ async function execute(message, args = []) {
     const query = slash
       ? message.options.getString("name", true)
       : args
-          .filter(argument => !/^s:\d+$/i.test(argument))
+          .filter(argument => !/^s:[01]$/i.test(argument))
           .join(" ")
           .trim();
 
@@ -140,7 +170,7 @@ async function execute(message, args = []) {
     // Open S0 first unless S1 was explicitly requested.
     // S1-only cards open S1 automatically.
     const initialSeason = group =>
-      requestedSeason ?? Number(Object.keys(group.cards).sort((a,b)=>a-b)[0]);
+      requestedSeason ?? (group.cards[0] ? 0 : 1);
 
     if (selected !== null) {
       season = initialSeason(groups[selected]);
@@ -165,7 +195,7 @@ async function execute(message, args = []) {
         .setDescription(
           current
             .map((group, index) => {
-              const card = Object.values(group.cards)[0];
+              const card = group.cards[0] || group.cards[1];
 
               const availableSeasons = Object.keys(group.cards)
                 .map(value => SEASON_EMOJIS[Number(value)])
@@ -173,7 +203,7 @@ async function execute(message, args = []) {
 
               return (
                 `**${page * pageSize + index + 1}. ` +
-                `${card.name}** • ${appearance(card)} • ${(card.aka || []).join(", ")}\n` +
+                `${card.name}** • ${appearance(card)}\n` +
                 `└ ${
                   eventLabel(card) || card.tier || "Unknown"
                 } • ${availableSeasons}`
@@ -192,12 +222,12 @@ async function execute(message, args = []) {
         .setPlaceholder("Choose a character variant")
         .addOptions(
           current.map((group, index) => {
-            const card = Object.values(group.cards)[0];
+            const card = group.cards[0] || group.cards[1];
 
             return {
               label: String(card.name).slice(0, 100),
               description: (
-                `${appearance(card)} • ${(card.aka || []).join(", ")} • ` +
+                `${appearance(card)} • ` +
                 `${
                   eventLabel(card) || card.tier || "Unknown"
                 }`
@@ -240,7 +270,16 @@ async function execute(message, args = []) {
           season
         };
 
-        const buffer = await renderInfo(data, season);
+        const buffer = (halloween(card) || winter(card))
+          ? await renderCard(
+              data,
+              "?",
+              {
+                season,
+                event: card.event
+              }
+            )
+          : await renderInfo(data, season);
 
         cache.set(key, buffer);
 
@@ -253,7 +292,12 @@ async function execute(message, args = []) {
 
       const embed = new EmbedBuilder()
         .setColor(
-          eventRules.cardEvent(card)?.color || colors[String(card.tier).toLowerCase()] || 0xffffff
+          winter(card)
+            ? 0x80dfff
+            : halloween(card)
+            ? 0xff8c00
+            : colors[String(card.tier).toLowerCase()] ||
+              0xffffff
         )
         .setTitle(`${SEASON_EMOJIS[season]} ${card.name}`)
         .setDescription(
@@ -293,7 +337,7 @@ async function execute(message, args = []) {
         });
 
       const row = new ActionRowBuilder().addComponents(
-        ...Object.keys(group.cards).map(Number).map(value =>
+        ...[0, 1].map(value =>
           button(
             `info_season_${value}`,
             `Season ${value}`,
@@ -323,8 +367,7 @@ async function execute(message, args = []) {
             name: imageName
           })
         ],
-        components: Array.from({ length: Math.ceil(row.components.length / 5) }, (_, i) =>
-          new ActionRowBuilder().addComponents(...row.components.slice(i * 5, i * 5 + 5)))
+        components: [row]
       };
     }
 
@@ -369,7 +412,7 @@ async function execute(message, args = []) {
           interaction.customId.startsWith("info_season_")
         ) {
           const next = Number(
-            interaction.customId.slice("info_season_".length)
+            interaction.customId.slice(-1)
           );
 
           if (
@@ -487,7 +530,10 @@ module.exports = {
       option
         .setName("s")
         .setDescription("Optional starting season")
-        .addChoices(...catalogue.seasons().map(s => ({ name: `Season ${s}`, value: String(s) })))
+        .addChoices(
+          { name: "Season 0", value: "0" },
+          { name: "Season 1", value: "1" }
+        )
     ),
 
   execute,
@@ -496,5 +542,3 @@ module.exports = {
   slash: execute,
   run: execute
 };
-
-module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

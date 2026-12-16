@@ -1,11 +1,9 @@
-const eventRules = require("../utils/events");
-const gxEmojis = require("../data/emojis");
 const { EmbedBuilder, SlashCommandBuilder } = require("discord.js");
 const connectDB = require("../database");
 
 const SEASON_EMOJIS = [
-  gxEmojis.seasons[0],
-  gxEmojis.seasons[1]
+  "<:Season0:1555956910560256082>",
+  "<:Season1:1555956879576793130>"
 ];
 
 module.exports = {
@@ -106,9 +104,12 @@ module.exports = {
       const season =
         seasonValue === "s1" || seasonValue === "1" ? 1 : 0;
 
-      const definition = eventRules.get(cardEntry.event);
       const eventText = cardEntry.event
-        ? `\nEvent: **${definition ? definition.emoji + " " + definition.name : String(cardEntry.event).slice(0, 100)}**`
+        ? `\nEvent: **${
+            String(cardEntry.event).toLowerCase() === "halloween2026"
+              ? "🎃 Halloween 2026"
+              : String(cardEntry.event).slice(0, 100)
+          }**`
         : "";
 
       const embed = new EmbedBuilder()
@@ -142,5 +143,3 @@ module.exports.executeSlash = module.exports.execute;
 module.exports.slashExecute = module.exports.execute;
 module.exports.slash = module.exports.execute;
 module.exports.run = module.exports.execute;
-
-module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

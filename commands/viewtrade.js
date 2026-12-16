@@ -1,4 +1,3 @@
-const gxEmojis = require("../data/emojis");
 const fs = require("fs");
 const path = require("path");
 const { createCanvas, loadImage } = require("canvas");
@@ -12,21 +11,20 @@ const connectDB = require("../database");
 const renderCard = require("../utils/renderCard");
 
 const tierEmojis = {
-  common: gxEmojis.tiers.common,
-  uncommon: gxEmojis.tiers.uncommon,
-  rare: gxEmojis.tiers.rare,
-  epic: gxEmojis.tiers.epic,
-  legendary: gxEmojis.tiers.legendary,
-  mythical: gxEmojis.tiers.mythical
+  common: "<:common:1504510702956839033>",
+  uncommon: "<:uncommon:1504510929210052698>",
+  rare: "<:rare:1504510606718275764>",
+  epic: "<:epic:1504510771214680175>",
+  legendary: "<:legendary:1504511435974377552>"
 };
 
 const seasonEmojis = [
-  gxEmojis.seasons[0],
-  gxEmojis.seasons[1]
+  "<:Season0:1555956910560256082>",
+  "<:Season1:1555956879576793130>"
 ];
 
 const eventKey = value =>
-  String(value ?? "").trim().toLowerCase();
+  String(value || "").trim().toLowerCase();
 
 const itemName = value =>
   String(value)
@@ -51,7 +49,7 @@ function resolveCard(owned) {
   const file = path.join(
     __dirname,
     "../data",
-    season === 0 ? "season0.js" : `season${season}.js`
+    season === 0 ? "cards.js" : `season${season}.js`
   );
 
   if (!fs.existsSync(file)) {
@@ -450,5 +448,3 @@ module.exports.executeSlash = module.exports.execute;
 module.exports.slashExecute = module.exports.execute;
 module.exports.slash = module.exports.execute;
 module.exports.run = module.exports.execute;
-
-module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

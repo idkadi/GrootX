@@ -47,5 +47,3 @@ module.exports = {
     return message.reply(`✅ Deleted tag **${tagName}**`);
   }
 };
-
-module.exports = require("../utils/commandRuntime")(module.exports, { legacy: true });

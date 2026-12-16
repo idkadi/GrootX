@@ -1,4 +1,3 @@
-const gxEmojis = require("../data/emojis");
 const path = require("path");
 
 const {
@@ -249,7 +248,7 @@ function makeEmbed(bg, index) {
 
       `**${bg.name}**\n` +
 
-      `Price: **${bg.price.toLocaleString()} ${gxEmojis.currencies.coins}**\n\n` +
+      `Price: **${bg.price.toLocaleString()} <:grootcoin:1504742213110861834>**\n\n` +
 
       "⬅️ ➡️ = Navigate\n" +
 
@@ -502,9 +501,9 @@ module.exports = {
 
               content:
 
-                `❌ You need **${selected.price.toLocaleString()} ${gxEmojis.currencies.coins}**.\n` +
+                `❌ You need **${selected.price.toLocaleString()} <:grootcoin:1504742213110861834>**.\n` +
 
-                `You currently have **${coins.toLocaleString()} ${gxEmojis.currencies.coins}**.`,
+                `You currently have **${coins.toLocaleString()} <:grootcoin:1504742213110861834>**.`,
 
               ephemeral: true
 
@@ -543,9 +542,9 @@ module.exports = {
 
             content:
 
-              `✅ You bought **${selected.name}** for **${selected.price.toLocaleString()} ${gxEmojis.currencies.coins}**.\n` +
+              `✅ You bought **${selected.name}** for **${selected.price.toLocaleString()} <:grootcoin:1504742213110861834>**.\n` +
 
-              `Remaining ${gxEmojis.currencies.coins}: **${newBalance.toLocaleString()}**`,
+              `Remaining <:grootcoin:1504742213110861834>: **${newBalance.toLocaleString()}**`,
 
             ephemeral: true
 
@@ -594,5 +593,3 @@ module.exports = {
   }
 
 };
-
-module.exports = require("../utils/commandRuntime")(module.exports, { legacy: true });

@@ -1,9 +1,27 @@
-const gxEmojis = require("../data/emojis");
 const fs = require("fs");
 const path = require("path");
 
 // S0 uses cards.js; future seasons use season2.js, season3.js, etc.
-function getCatalog(season) { return require("../utils/cardCatalogue").getSeasonCards(season); }
+function getCatalog(season) {
+  if (season === null) return [];
+
+  const dataDir = path.join(__dirname, "../data");
+  const filename = season === 0
+    ? "cards.js"
+    : `season${season}.js`;
+
+  const filePath = path.join(dataDir, filename);
+
+  if (!fs.existsSync(filePath)) return [];
+
+  const catalog = require(filePath);
+
+  if (!Array.isArray(catalog)) {
+    throw new Error(`Invalid card catalog: ${filename}`);
+  }
+
+  return catalog;
+}
 
 function parseSeason(value) {
   const match = String(value ?? 0)
@@ -33,8 +51,8 @@ const crypto = require("crypto");
 const pendingBulkBurns = new Map();
 
 const SEASONS = [
-  gxEmojis.seasons[0],
-  gxEmojis.seasons[1]
+  "<:Season0:1555956910560256082>",
+  "<:Season1:1555956879576793130>"
 ];
 
 const REWARDS = {
@@ -45,7 +63,7 @@ const REWARDS = {
   legendary: [1000, 1500, 50, 100]
 };
 
-const VIBRANIUM_EMOJI = gxEmojis.currencies.vibranium;
+const VIBRANIUM_EMOJI = "<:vibranium:1558406389284741150>";
 
 const VIBRANIUM_REWARDS = {
   common: [100, 150],
@@ -56,16 +74,16 @@ const VIBRANIUM_REWARDS = {
 };
 
 const SHARDS = {
-  space_shard: gxEmojis.shards.space,
-  mind_shard: gxEmojis.shards.mind,
-  reality_shard: gxEmojis.shards.reality,
-  power_shard: gxEmojis.shards.power,
-  time_shard: gxEmojis.shards.time,
-  soul_shard: gxEmojis.shards.soul
+  space_shard: "<:spaceshards:1504767068480995429>",
+  mind_shard: "<:mindsshards:1504767348517638195>",
+  reality_shard: "<:realityshards:1504767197883531386>",
+  power_shard: "<:powershards:1504767126462926949>",
+  time_shard: "<:timeshards:1504766994074046525>",
+  soul_shard: "<:soulshards:1504767256775757845>"
 };
 
 const clean = value =>
-  String(value ?? "").trim().toLowerCase();
+  String(value || "").trim().toLowerCase();
 
 const random = (min, max) =>
   crypto.randomInt(min, max + 1);
@@ -571,5 +589,3 @@ module.exports.executeSlash = module.exports.execute;
 module.exports.slashExecute = module.exports.execute;
 module.exports.slash = module.exports.execute;
 module.exports.run = module.exports.execute;
-
-module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

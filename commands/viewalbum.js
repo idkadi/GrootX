@@ -40,7 +40,7 @@ function asCards(data) {
 }
 
 const eventKey = value =>
-  String(value ?? "").trim().toLowerCase();
+  String(value || "").trim().toLowerCase();
 
 function seasonOf(record) {
   const value = String(
@@ -67,7 +67,7 @@ function catalogFor(season) {
   const file = path.join(
     __dirname,
     "../data",
-    season === 0 ? "season0.js" : `season${season}.js`
+    season === 0 ? "cards.js" : `season${season}.js`
   );
 
   if (!fs.existsSync(file)) {
@@ -614,5 +614,3 @@ module.exports.executeSlash = module.exports.execute;
 module.exports.slashExecute = module.exports.execute;
 module.exports.slash = module.exports.execute;
 module.exports.run = module.exports.execute;
-
-module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

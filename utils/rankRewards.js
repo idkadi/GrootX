@@ -1,15 +1,13 @@
-const gxEmojis = require("../data/emojis");
-const SEASON = require("../data/game").currentSeason;
-const cards = require("./cardCatalogue").getSeasonCards(SEASON);
+const cards = require("../data/cards");
 const { getRankEmoji } = require("./ranks");
 
 function getTierEmoji(tier) {
   switch (String(tier || "").toLowerCase()) {
-    case "common": return gxEmojis.tiers.common;
-    case "uncommon": return gxEmojis.tiers.uncommon;
-    case "rare": return gxEmojis.tiers.rare;
-    case "epic": return gxEmojis.tiers.epic;
-    case "legendary": return gxEmojis.tiers.legendary;
+    case "common": return "<:common:1504510702956839033>";
+    case "uncommon": return "<:uncommon:1504510929210052698>";
+    case "rare": return "<:rare:1504510606718275764>";
+    case "epic": return "<:epic:1504510771214680175>";
+    case "legendary": return "<:legendary:1504511435974377552>";
     default: return "❓";
   }
 }
@@ -66,18 +64,20 @@ async function giveRandomCard(db, userId, tier) {
   const serialsCol = db.collection("serials");
 
   const pool = cards.filter(
-    card => !card.event && card.tier !== "mythical" && String(card.tier).toLowerCase() === String(tier).toLowerCase()
+    card => String(card.tier).toLowerCase() === String(tier).toLowerCase()
   );
 
   if (!pool.length) return null;
 
   const card = pool[Math.floor(Math.random() * pool.length)];
 
-  const result = await serialsCol.findOneAndUpdate(
-    { cardId: card.id, season: SEASON }, { $inc: { serial: 1 } },
-    { upsert: true, returnDocument: "after" }
+  await serialsCol.updateOne(
+    { cardId: card.id },
+    { $inc: { serial: 1 } },
+    { upsert: true }
   );
-  const serialDoc = result && Object.prototype.hasOwnProperty.call(result, "value") ? result.value : result;
+
+  const serialDoc = await serialsCol.findOne({ cardId: card.id });
   const serial = serialDoc.serial;
 
   const code = await generateUniqueCode(collectionsCol);
@@ -85,7 +85,6 @@ async function giveRandomCard(db, userId, tier) {
   await collectionsCol.insertOne({
     userId,
     cardId: card.id,
-    season: SEASON,
     serial,
     code,
     tag: null,

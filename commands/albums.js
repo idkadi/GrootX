@@ -109,5 +109,3 @@ module.exports = {
   execute: showAlbums,
   executeSlash: showAlbums,
 };
-
-module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

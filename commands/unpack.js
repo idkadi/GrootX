@@ -1,4 +1,3 @@
-const gxEmojis = require("../data/emojis");
 const { randomInt } = require('crypto');
 
 const {
@@ -7,21 +6,48 @@ const {
   AttachmentBuilder
 } = require('discord.js');
 
+const season1 = require('../data/season1');
 const connectDB = require('../database');
 const renderCard = require('../utils/renderCard');
-const eventRules = require('../utils/events');
-const { getSeasonCards } = require('../utils/cardCatalogue');
-const PACKS = Object.fromEntries(eventRules.all().filter(e => e.pack).map(e => [e.id, {
-  name: e.pack.name, inventoryKey: e.pack.key, season: e.season, event: e.id,
-  color: e.color, emoji: e.pack.emoji,
-  aliases: [e.id, e.name, e.shortName, ...(e.aliases || []), ...(e.pack.aliases || [])],
-  getCards: () => getSeasonCards(e.season).filter(c => c.event === e.id && c.tier !== 'mythical')
-}]));
+
+// Add future packs here.
+// Owned packs remain openable after their event ends.
+const PACKS = {
+  winter26: {
+    name: 'Winter 26', inventoryKey: 'winter_pack', season: 1,
+    event: 'winter2026', color: 0x80dfff,
+    emoji: '<:winterpack:1576908078798864494>',
+    aliases: ['winter', 'winter pack', 'winter26', 'winter 26', 'winter2026', 'winter 2026'],
+    getCards: () => season1.filter(card => card.event === 'winter2026')
+  },
+  halloween26: {
+    name: 'Halloween 26',
+    inventoryKey: 'halloween_pack',
+    season: 1,
+    event: 'halloween2026',
+    color: 0xff8c00,
+    emoji: '<:halloweenpack:1555956375979425963>',
+
+    aliases: [
+      'halloween 26',
+      'halloween26',
+      'halloween 2026',
+      'halloween2026',
+      'halloween',
+      'halloween pack'
+    ],
+
+    getCards: () =>
+      season1.filter(
+        card => card.event === 'halloween2026'
+      )
+  }
+};
 
 const activeUsers = new Set();
 
 const normalize = value =>
-  String(value ?? '')
+  String(value || '')
     .trim()
     .toLowerCase()
     .replace(/[_-]+/g, ' ')
@@ -342,5 +368,3 @@ module.exports = {
   slash: execute,
   run: execute
 };
-
-module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

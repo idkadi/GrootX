@@ -3,14 +3,14 @@ const path = require("path");
 const { SlashCommandBuilder } = require("discord.js");
 
 const connectDB = require("../database");
-const season0Cards = require("../utils/cardCatalogue").getSeasonCards(0);
-const season1Cards = require("../utils/cardCatalogue").getSeasonCards(1);
+const season0Cards = require("../data/cards");
+const season1Cards = require("../data/season1");
 
 const asCards = data =>
   Array.isArray(data) ? data : data.cards || [];
 
 const eventKey = value =>
-  String(value ?? "").trim().toLowerCase();
+  String(value || "").trim().toLowerCase();
 
 const escapeRegex = value =>
   value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -198,7 +198,7 @@ module.exports = {
         value === "1" || value === "s1" ? 1 : 0;
 
       const catalog = asCards(
-        require("../utils/cardCatalogue").getSeasonCards(season)
+        season === 1 ? season1Cards : season0Cards
       );
 
       const candidates = catalog.filter(card =>
@@ -310,5 +310,3 @@ module.exports.executeSlash = module.exports.execute;
 module.exports.slashExecute = module.exports.execute;
 module.exports.slash = module.exports.execute;
 module.exports.run = module.exports.execute;
-
-module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

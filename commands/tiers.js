@@ -1,4 +1,3 @@
-const gxEmojis = require("../data/emojis");
 const {
   EmbedBuilder,
   ActionRowBuilder,
@@ -45,15 +44,15 @@ function formatNumber(num) {
 function tierEmoji(tier) {
   switch (tier.toLowerCase()) {
     case "common":
-      return gxEmojis.tiers.common;
+      return "<:common:1504510702956839033>";
     case "uncommon":
-      return gxEmojis.tiers.uncommon;
+      return "<:uncommon:1504510929210052698>";
     case "rare":
-      return gxEmojis.tiers.rare;
+      return "<:rare:1504510606718275764>";
     case "epic":
-      return gxEmojis.tiers.epic;
+      return "<:epic:1504510771214680175>";
     case "legendary":
-      return gxEmojis.tiers.legendary;
+      return "<:legendary:1504511435974377552>";
     default:
       return "🎴";
   }
@@ -61,7 +60,7 @@ function tierEmoji(tier) {
 
 function rewardWithEmojis(text) {
   return text
-    .replace(/Coins/g, (gxEmojis.currencies.coins + " Coins"))
+    .replace(/Coins/g, "<:grootcoin:1504742213110861834> Coins")
     .replace(/Common/g, `${tierEmoji("common")} Common`)
     .replace(/Uncommon/g, `${tierEmoji("uncommon")} Uncommon`)
     .replace(/Rare/g, `${tierEmoji("rare")} Rare`)
@@ -209,5 +208,3 @@ module.exports = {
 
 // Support handlers that call executeSlash.
 module.exports.executeSlash = module.exports.execute;
-
-module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

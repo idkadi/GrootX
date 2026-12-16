@@ -1,5 +1,3 @@
-const eventRules = require("../utils/events");
-const gxEmojis = require("../data/emojis");
 const {
   EmbedBuilder,
   ButtonBuilder,
@@ -27,16 +25,24 @@ module.exports = {
     const botId = message.client.user.id;
     const voteUrl = `https://top.gg/bot/${botId}/vote`;
 
-    const seasonalRewards = eventRules.rewardItems("vote");
+    const now = Date.now();
+
+    const winterActive =
+      now >= Date.parse("2026-12-01T00:00:00+05:30") &&
+      now < Date.parse("2027-01-01T00:00:00+05:30");
 
     const embed = new EmbedBuilder()
-      .setColor(Object.keys(seasonalRewards).length ? 0x80dfff : 0x00aeff)
+      .setColor(winterActive ? 0x80dfff : 0x00aeff)
       .setTitle("🗳️ Vote for GrootX")
       .setDescription(
         "Vote for GrootX on Top.gg and receive:\n\n" +
-        (gxEmojis.currencies.coins + " **700 Coins**\n") +
-        (gxEmojis.currencies.ultronChips + " **1 Ultron Chip**\n") +
-        eventRules.rewardLines(seasonalRewards).join("\n") +
+        "<:grootcoin:1504742213110861834> **700 Coins**\n" +
+        "<:chipslogo:1519287944421048320> **1 Ultron Chip**\n" +
+        (
+          winterActive
+            ? "<:grootcane:1576907932975628389> **400 Grootcanes**\n"
+            : ""
+        ) +
         "\nRewards are given after your vote is verified."
       )
       .setFooter({
@@ -63,5 +69,3 @@ module.exports = {
 };
 
 module.exports.executeSlash = module.exports.execute;
-
-module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

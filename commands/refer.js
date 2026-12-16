@@ -1,5 +1,3 @@
-const eventRules = require("../utils/events");
-const gxEmojis = require("../data/emojis");
 const {
   EmbedBuilder,
   SlashCommandBuilder
@@ -8,11 +6,10 @@ const {
 const { randomInt } = require("node:crypto");
 const connectDB = require("../database");
 
-const rewardText = () => [
-  `${gxEmojis.currencies.ultronChips} **3 Ultron Chips**`,
-  `${gxEmojis.currencies.coins} **500 Coins**`,
-  ...eventRules.rewardLines(eventRules.rewardItems("referral"))
-].join("\n");
+const rewardText =
+  "<:chipslogo:1519287944421048320> **3 Ultron Chips**\n" +
+  "<:grootcoin:1504742213110861834> **500 Coins**\n" +
+  "<:grootcane:1576907932975628389> **300 Grootcanes**";
 
 // Database indexes enforce one record per user and unique codes.
 async function ensureIndexes(db) {
@@ -151,7 +148,7 @@ async function execute(message) {
       .addFields(
         {
           name: "🎁 You earn per referral",
-          value: rewardText()
+          value: rewardText
         },
         {
           name: "👥 Successful referrals",
@@ -200,5 +197,3 @@ module.exports = {
   getOrCreateReferral,
   ensureIndexes
 };
-
-module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

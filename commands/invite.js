@@ -45,5 +45,3 @@ module.exports = {
   }
 
 };
-
-module.exports = require("../utils/commandRuntime")(module.exports, { legacy: true });

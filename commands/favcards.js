@@ -1,7 +1,5 @@
-const eventRules = require("../utils/events");
-const gxEmojis = require("../data/emojis");
-const season0Cards = require("../utils/cardCatalogue").getSeasonCards(0);
-const season1Cards = require("../utils/cardCatalogue").getSeasonCards(1);
+const season0Cards = require("../data/cards");
+const season1Cards = require("../data/season1");
 
 const {
   EmbedBuilder,
@@ -14,21 +12,20 @@ const {
 const connectDB = require("../database");
 
 const SEASONS = [
-  gxEmojis.seasons[0],
-  gxEmojis.seasons[1]
+  "<:Season0:1555956910560256082>",
+  "<:Season1:1555956879576793130>"
 ];
 
 const rarityEmojis = {
-  common: gxEmojis.tiers.common,
-  uncommon: gxEmojis.tiers.uncommon,
-  rare: gxEmojis.tiers.rare,
-  epic: gxEmojis.tiers.epic,
-  legendary: gxEmojis.tiers.legendary,
-  mythical: gxEmojis.tiers.mythical
+  common: "<:common:1504510702956839033>",
+  uncommon: "<:uncommon:1504510929210052698>",
+  rare: "<:rare:1504510606718275764>",
+  epic: "<:epic:1504510771214680175>",
+  legendary: "<:legendary:1504511435974377552>"
 };
 
 const clean = value =>
-  String(value ?? "").trim().toLowerCase();
+  String(value || "").trim().toLowerCase();
 
 const clip = (value, size) =>
   String(value ?? "Unknown").slice(0, size);
@@ -46,7 +43,11 @@ function describe(entry) {
       ? 0
       : null;
 
-  const catalog = require("../utils/cardCatalogue").getSeasonCards(season);
+  const catalog = season === 1
+    ? season1Cards
+    : season === 0
+      ? season0Cards
+      : [];
 
   const candidates = catalog.filter(card =>
     card.id != null &&
@@ -64,13 +65,21 @@ function describe(entry) {
 
   const event = clean(entry.event || card?.event);
 
-  const definition = eventRules.get(event);
-  const eventLabel = event ? ` • ${definition?.emoji || "🎉"} ${definition?.shortName || event}` : "";
+  const eventLabel = event === "halloween2026"
+    ? " • 🎃 Halloween 26"
+    : event
+      ? ` • 🎉 ${clip(event, 40)}`
+      : "";
 
   const name =
     card?.name || entry.name || "Card data unavailable";
 
-  const appearance = card?.appearance || card?.show || entry.appearance || "Unknown series";
+  const appearance = event === "halloween2026"
+    ? "Halloween 26"
+    : card?.appearance ||
+      card?.show ||
+      entry.appearance ||
+      "Unknown series";
 
   const tier = clean(card?.tier || entry.tier);
 
@@ -272,5 +281,3 @@ module.exports.executeSlash = module.exports.execute;
 module.exports.slashExecute = module.exports.execute;
 module.exports.slash = module.exports.execute;
 module.exports.run = module.exports.execute;
-
-module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });

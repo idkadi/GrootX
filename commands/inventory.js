@@ -1,5 +1,3 @@
-const eventRules = require("../utils/events");
-const gxEmojis = require("../data/emojis");
 const {
   EmbedBuilder,
   ActionRowBuilder,
@@ -17,69 +15,68 @@ try {
   backgrounds = [];
 }
 
-const VIBRANIUM_EMOJI = gxEmojis.currencies.vibranium;
+const VIBRANIUM_EMOJI = "<:vibranium:1558406389284741150>";
 
 // Weapon quantities are stored in inventory.weapons.
 // Crafting and battle commands must use these same keys.
 const WEAPONS = {
   web_shooter: {
     name: "Web Shooter",
-    emoji: gxEmojis.weapons.webshooter,
+    emoji: "<:webshooter:1558404855071113236>",
     energy: 2
   },
   cap_shield: {
     name: "Captain America's Shield",
-    emoji: gxEmojis.weapons.captain_shield,
+    emoji: "<:capshield:1558405113050177636>",
     energy: 2
   },
   arc_reactor: {
     name: "Arc Reactor",
-    emoji: gxEmojis.weapons.arc_reactor,
+    emoji: "<:arc:1558405297536634940>",
     energy: 2
   },
   mjolnir: {
     name: "Mjolnir",
-    emoji: gxEmojis.weapons.mjolnir,
+    emoji: "<:mjolnir:1558405891722846318>",
     energy: 2
   },
   wolverine_claws: {
     name: "Wolverine's Claws",
-    emoji: gxEmojis.weapons.wolverine_claws,
+    emoji: "<:claws:1558407325256261652>",
     energy: 2
   }
 };
 
 function getItemEmoji(item) {
-  if (eventRules.itemInfo(item)) return eventRules.itemInfo(item).emoji;
   switch (item) {
     case "space_stone":
-      return gxEmojis.stones.space;
+      return "<:space:1504749742683324506>";
     case "mind_stone":
-      return gxEmojis.stones.mind;
+      return "<:mind:1504749347592605716>";
     case "reality_stone":
-      return gxEmojis.stones.reality;
+      return "<:reality:1504749391645376542>";
     case "power_stone":
-      return gxEmojis.stones.power;
+      return "<:power:1504749435177930857>";
     case "time_stone":
-      return gxEmojis.stones.time;
+      return "<:time:1504749635829239839>";
     case "soul_stone":
-      return gxEmojis.stones.soul;
+      return "<:soul:1504749686911799296>";
     case "space_shard":
-      return gxEmojis.shards.space;
+      return "<:spaceshards:1504767068480995429>";
     case "mind_shard":
-      return gxEmojis.shards.mind;
+      return "<:mindsshards:1504767348517638195>";
     case "reality_shard":
-      return gxEmojis.shards.reality;
+      return "<:realityshards:1504767197883531386>";
     case "power_shard":
-      return gxEmojis.shards.power;
+      return "<:powershards:1504767126462926949>";
     case "time_shard":
-      return gxEmojis.shards.time;
+      return "<:timeshards:1504766994074046525>";
     case "soul_shard":
-      return gxEmojis.shards.soul;
+      return "<:soulshards:1504767256775757845>";
     case "groot_candy":
-      return gxEmojis.currencies.grootcandy;
+      return "<:grootcandy:1555950722816675870>";
     case "halloween_pack":
-      return gxEmojis.packs.halloween;
+      return "<:halloweenpack:1555956375979425963>";
     case "token":
       return "🎟️";
     case "shard_booster":
@@ -87,7 +84,7 @@ function getItemEmoji(item) {
     case "extra_drop":
       return "🎲";
     case "gauntlet":
-      return gxEmojis.items.gauntlet;
+      return "<:guantlet:1504854241360085066>";
     case "album":
       return "📖";
     case "page":
@@ -98,7 +95,6 @@ function getItemEmoji(item) {
 }
 
 function formatItemName(item) {
-  if (eventRules.itemInfo(item)) return eventRules.itemInfo(item).name;
   if (item === "halloween_pack") {
     return "Halloween Card Pack";
   }
@@ -332,7 +328,8 @@ async function makeEmbed(message, pageType) {
     title = "📦 Others";
 
     const others = Object.entries({
-      ...Object.fromEntries(eventRules.all().flatMap(e => [e.currency?.key, e.pack?.key].filter(Boolean)).map(k => [k, 0])),
+      groot_candy: 0,
+      halloween_pack: 0,
       ...userInventory
     }).filter(([item]) =>
       !infinityStones.includes(item) &&
@@ -442,5 +439,3 @@ module.exports.executeSlash = module.exports.execute;
 module.exports.slashExecute = module.exports.execute;
 module.exports.slash = module.exports.execute;
 module.exports.run = module.exports.execute;
-
-module.exports = require("../utils/commandRuntime")(module.exports, { legacy: false });
