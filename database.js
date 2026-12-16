@@ -1,32 +1,42 @@
+"use strict";
 const { MongoClient } = require("mongodb");
 
-const uri =
-  "mongodb://adityakumar07june:ypGlDhXk8Y3hMQx8@ac-rdazeaw-shard-00-00.73xejc1.mongodb.net:27017,ac-rdazeaw-shard-00-01.73xejc1.mongodb.net:27017,ac-rdazeaw-shard-00-02.73xejc1.mongodb.net:27017/?ssl=true&replicaSet=atlas-bczvl1-shard-0&authSource=admin&appName=Groot";
-
-const client =
-  new MongoClient(uri);
-
 let db;
+let client;
+let connecting;
 
 async function connectDB() {
-
-  if (!db) {
-
-    await client.connect();
-
-    db = client.db("grootx");
-
-    // Expose the MongoClient for transactional rewards and pack purchases.
-    if (!db.client?.startSession) {
-      Object.defineProperty(db, "client", { value: client });
-    }
-
-    console.log("✅ MongoDB Connected");
-
+  if (db) return db;
+  if (!connecting) {
+    connecting = (async () => {
+      const uri = process.env.MONGO_URI || process.env.MONGODB_URI;
+      if (!uri) throw new Error("Set MONGO_URI in the bot's .env file before starting GrootX.");
+      const nextClient = new MongoClient(uri, { serverSelectionTimeoutMS: 15000 });
+      try {
+        await nextClient.connect();
+        const nextDB = nextClient.db(process.env.MONGO_DB_NAME || "grootx");
+        if (!nextDB.client?.startSession) {
+          Object.defineProperty(nextDB, "client", { value: nextClient, configurable: true });
+        }
+        client = nextClient;
+        db = nextDB;
+        console.log("✅ MongoDB connected");
+        return db;
+      } catch (error) {
+        await nextClient.close().catch(() => {});
+        throw error;
+      }
+    })().finally(() => { connecting = null; });
   }
-
-  return db;
-
+  return connecting;
 }
+
+connectDB.close = async function close() {
+  if (connecting) await connecting.catch(() => {});
+  const previous = client;
+  client = null;
+  db = null;
+  if (previous) await previous.close();
+};
 
 module.exports = connectDB;

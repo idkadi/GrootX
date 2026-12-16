@@ -18,6 +18,7 @@ canvas.registerFont = (filename, options) => {
 };
 const load = Module._load;
 let db;
+process.env.TOPGG_TOKEN ??= "test-token";
 Module._load = function(request, parent, ...rest) {
   if (/^(?:\.\.\/|\.\/)database$/.test(request) && parent?.filename.startsWith(root)) return async () => db;
   if (request === "@top-gg/sdk") return { Api: class { async hasVoted() { return true; } } };
@@ -282,4 +283,60 @@ test('frameable S0 card can equip and remove the same purchased frame',async()=>
     const apply=harness(true,{cardcode:'abc123',framecode:'ABC123'});await command('putframe').execute(apply.source);assert.equal(db.docs.collections[0].frameId,1);assert.equal(db.docs.frameInventory[0].used,true);assert.equal(db.docs.frameInventory[0].cardCode,'abc123');
     const remove=harness(true,{arguments:'abc123'});await command('removeframe').execute(remove.source);assert.equal(db.docs.collections[0].frameId,undefined);assert.equal(db.docs.frameInventory[0].used,false);
   }finally{frames[0].image=original;fs.rmSync(temp,{recursive:true,force:true});}
+});
+test('webhook and manual vote claims share one cooldown and streak',async()=>{
+  const now=Date.now;Date.now=()=>Date.parse('2026-12-17T12:00:00+05:30');
+  const previous=process.env.TOPGG_WEBHOOK_AUTH;process.env.TOPGG_WEBHOOK_AUTH='test-webhook-secret';
+  const userId='123456789012345678';db=memoryDB();let dms=0;
+  const handler=require('../utils/voteWebhook')({client:{users:{fetch:async()=>({send:async()=>{dms++;}})}},connectDB:async()=>db,classify:async()=>{},queueWelcome:()=>{}});
+  const response=()=>({statusCode:0,status(n){this.statusCode=n;return this;},send(body){this.body=body;return this;}});
+  try{
+    const first=response();await handler({headers:{authorization:'test-webhook-secret'},body:{user:userId}},first);assert.equal(first.statusCode,200);assert.equal(first.body,'OK');
+    await assert.rejects(()=>require('../utils/voteRewards').claim(db,userId),{code:'COOLDOWN'});
+    const duplicate=response();await handler({headers:{authorization:'test-webhook-secret'},body:{user:userId}},duplicate);assert.equal(duplicate.body,'Duplicate');
+    assert.equal(db.docs.balances[0].coins,700);assert.equal(db.docs.inventory[0].items.grootcane,400);assert.equal(db.docs.voteStreaks[0].streak,1);assert.equal(dms,1);
+  }finally{Date.now=now;if(previous===undefined)delete process.env.TOPGG_WEBHOOK_AUTH;else process.env.TOPGG_WEBHOOK_AUTH=previous;}
+});
+test('webhook rejects missing/wrong authorization and test payloads give no rewards',async()=>{
+  const prev=process.env.TOPGG_WEBHOOK_AUTH;let calls=0;const handler=require('../utils/voteWebhook')({client:{},connectDB:async()=>{calls++;},classify:async()=>{},queueWelcome:()=>{}});
+  const res=()=>({statusCode:0,status(n){this.statusCode=n;return this;},send(body){this.body=body;return this;}});
+  try{
+    delete process.env.TOPGG_WEBHOOK_AUTH;let r=res();await handler({headers:{},body:{}},r);assert.equal(r.statusCode,503);
+    process.env.TOPGG_WEBHOOK_AUTH='test-webhook-secret';r=res();await handler({headers:{authorization:'wrong'},body:{}},r);assert.equal(r.statusCode,401);
+    r=res();await handler({headers:{authorization:'test-webhook-secret'},body:{type:'webhook.test'}},r);assert.equal(r.statusCode,200);assert.equal(calls,0);
+  }finally{if(prev===undefined)delete process.env.TOPGG_WEBHOOK_AUTH;else process.env.TOPGG_WEBHOOK_AUTH=prev;}
+});
+test('shared vote milestones preserve ordinary current-season cards and reset at 30',async()=>{
+  const service=require('../utils/voteRewards');
+  for(const [old,count,tier,next]of [[4,0,null,5],[9,1,'epic',10],[19,3,'epic',20],[29,1,'legendary',0]]){
+    db=memoryDB({voteStreaks:[{_id:'s',userId:'u1',streak:old}]});const r=await service.claim(db,'u1',Date.parse('2026-12-17T12:00:00+05:30'));
+    assert.equal(r.cards.length,count);assert.equal(r.streak,next);assert.equal(r.chips,old===4?4:1);
+    for(const c of r.cards){assert.equal(c.season,1);assert.equal(c.tier,tier);assert(!catalogue.getCardData(db.docs.collections.find(x=>x.code===c.code)).event);}
+  }
+});
+test('automatic drops render Winter cards and award capped claim currency once',async()=>{
+  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'grootx-auto-')),fixture=path.join(temp,'image.png');fs.writeFileSync(fixture,canvas.createCanvas(1054,1492).toBuffer());
+  const cards=catalogue.getSeasonCards(1),images=cards.map(c=>c.image),definition=require('../data/events').winter2026;
+  const oldFrame=definition.frame,now=Date.now,random=Math.random;for(const c of cards)c.image=fixture;definition.frame=fixture;Date.now=()=>Date.parse('2026-12-17T12:00:00+05:30');Math.random=()=>0.995;
+  db=memoryDB({dropChannels:[{channelId:'c1'}],inventory:[{_id:'i',userId:'u1',items:{grootcane:1000}}]});
+  const h=harness();const channel={isTextBased:()=>true,async send(p){h.sent.payloads.push(p);return h.sent;}};
+  const client={channels:{cache:new Collection([['c1',channel]]),fetch:async()=>channel}};
+  const start=require('../systems/autoDrop');let control;
+  try{
+    control=start(client);assert.equal(start(client),control);await control.run();
+    assert.equal(h.sent.collectors.length,1,JSON.stringify(h.sent.payloads));assert(h.sent.payloads[0].content.includes('Special Event Auto Drop'));
+    const counters=db.docs.serials;assert.equal(counters.length,3);for(const x of counters)assert.equal(catalogue.resolveEntry({season:1,cardId:x.cardId}).event,'winter2026');
+    Math.random=()=>0.999999;const rewardRandom=Math.random;let calls=0;Math.random=()=>++calls===1?0:rewardRandom();
+    const click=component('autodrop_0');click.deferReply=async function(){this.deferred=true;};await h.sent.collectors[0].emit('collect',click);
+    assert.equal(db.docs.collections.length,1);assert.equal(db.docs.collections[0].event,'winter2026');assert.equal(db.docs.inventory[0].items.grootcane,1099);
+    await h.sent.collectors[0].emit('collect',click);assert.equal(db.docs.collections.length,1);assert.equal(db.docs.inventory[0].items.grootcane,1099);
+  }finally{control?.stop();Date.now=now;Math.random=random;definition.frame=oldFrame;cards.forEach((c,i)=>c.image=images[i]);fs.rmSync(temp,{recursive:true,force:true});}
+});
+test('automatic drops exclude expired events and can stop and restart without duplicate timers',async()=>{
+  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'grootx-auto-regular-')),fixture=path.join(temp,'image.png');fs.writeFileSync(fixture,canvas.createCanvas(1054,1492).toBuffer());
+  const cards=catalogue.getSeasonCards(1),images=cards.map(c=>c.image),designs=require('../data/cardDesigns');const oldFrames=designs.seasons[1].frames;
+  const now=Date.now,random=Math.random;for(const c of cards)c.image=fixture;designs.seasons[1].frames=Object.fromEntries(require('../data/game').tiers.map(t=>[t,fixture]));Date.now=()=>Date.parse('2027-01-02T12:00:00+05:30');Math.random=()=>0.995;
+  db=memoryDB({dropChannels:[{channelId:'c1'}]});const h=harness();const channel={isTextBased:()=>true,async send(p){h.sent.payloads.push(p);return h.sent;}};const client={channels:{cache:new Collection([['c1',channel]])}};const start=require('../systems/autoDrop');let control;
+  try{control=start(client);await control.run();assert.equal(h.sent.collectors.length,1);for(const x of db.docs.serials)assert.equal(catalogue.resolveEntry({season:1,cardId:x.cardId}).event,'');control.stop();const next=start(client);assert.notEqual(next,control);control=next;}
+  finally{control?.stop();Date.now=now;Math.random=random;designs.seasons[1].frames=oldFrames;cards.forEach((c,i)=>c.image=images[i]);fs.rmSync(temp,{recursive:true,force:true});}
 });

@@ -1,0 +1,14 @@
+{
+  "index.js": "c75c714e85b12c5327bb42a3da3f19f0424554b6d1f1bbe996f60d2cc8977921",
+  "database.js": "329e9cc7325bc5f4780ecfaefe0d7a6caaf48822c34981bb5e1fbdf0f7491824",
+  "systems/autoDrop.js": "c9914a0698f55ed6af9425d59d3697b9637c06876edceb41241787b7eae66445",
+  "utils/voteRewards.js": "e0f55284619e3a5eaca85dad9916df544074fed33047d2c78ad619328d7861d1",
+  "utils/voteWebhook.js": "eff6c4ff06789908208a63375754194000f118ef38f9b0ec3413d730c30aa3ff",
+  "commands/claimvote.js": "aa3da1ea6020b786147de7e0268b2ca261bf9bb8cc1c5aaf57a4545dcf092166",
+  "scripts/register-commands.js": "a38f7deba0692e58b0af1202a41b2861884360954ac502cc1462dc91ab9a96b2",
+  "test/startup.test.js": "01cbc4a4fb14d6848944e114dbe9fb1f73bf6e39f643a7b57d30739a8e33faf1",
+  "test/regression.test.js": "c4a88dc5260e96e0534dafa7088d2125166e1ba838b5a81b4ac30150afd5e1d8",
+  "DEPLOY_STARTUP.md": "c15114228311a485e8bb1402a1e95d8cbfe6378f6e00bffa0c0a9a513543f008",
+  "startup.env.example": "404120c9000085ffabaef09f2b49739dfb9a3b42fc8ef276459363f4d6628439",
+  "STARTUP_VALIDATION.md": "26ebedf687485d5a04fa3b79e6971b00c27137bdb3bc3bf4678ce64d2c8a0270"
+}

@@ -9,105 +9,42 @@ const {
   AttachmentBuilder
 } = require('discord.js');
 
-const cards = require('../data/season1');
+const game = require('../data/game');
+const catalogue = require('../utils/cardCatalogue');
+const events = require('../utils/events');
+const { imagePath } = require('../utils/cardAssets');
+const cards = catalogue.getSeasonCards(game.currentSeason);
 const createDropImage = require('../utils/createDropImage');
 const connectDB = require('../database');
 
-const SEASON = 1;
+const SEASON = game.currentSeason;
 const AUTO_DROP_INTERVAL = 90 * 60 * 1000;
-const WINTER_EVENT = 'winter2026';
-
-const START = Date.parse(
-  '2026-12-01T00:00:00+05:30'
-);
-
-const END = Date.parse(
-  '2027-01-01T00:00:00+05:30'
-);
-
-const GROOTCANE =
-  '<:grootcane:1576907932975628389>';
-
 const runningClients = new WeakMap();
 const claimLocks = globalThis[Symbol.for("grootx.claimLocks")] ??= new Set();
-
-const activeEvent = (now = Date.now()) =>
-  now >= START && now < END;
-
-const tierOf = card =>
-  String(card.tier || '').trim().toLowerCase();
-
-const isWinter = card =>
-  card.event === WINTER_EVENT;
 
 const idOf = card => Number(card.id);
 
 const seriesOf = card =>
   String(card.show || card.appearance || '').trim();
 
-function emoji(card) {
-  if (card.event) return '❄️';
-
-  return {
-    common: '<:common:1504510702956839033>',
-    uncommon: '<:uncommon:1504510929210052698>',
-    rare: '<:rare:1504510606718275764>',
-    epic: '<:epic:1504510771214680175>',
-    legendary: '<:legendary:1504511435974377552>'
-  }[tierOf(card)] || '🎴';
-}
+function emoji(card) { return events.cardEmoji(card); }
 
 function usableCards() {
-  return cards.filter(card =>
-    Number.isFinite(idOf(card)) &&
-    typeof card.rawImage === 'string' &&
-    fs.existsSync(
-      path.join(
-        __dirname,
-        '..',
-        'images',
-        card.rawImage
-      )
-    )
-  );
-}
-
-function rollTier(winterAvailable) {
-  const chance = Math.random() * 100;
-
-  // During Winter:
-  // Common 57.5%, Uncommon 27.5%, Rare 10%,
-  // Epic 2.2%, Legendary 0.3%, Winter 2.5%.
-  const common = winterAvailable ? 57.5 : 60;
-
-  if (chance < common) return 'common';
-  if (chance < common + 27.5) return 'uncommon';
-  if (chance < common + 37.5) return 'rare';
-  if (chance < common + 39.7) return 'epic';
-  if (chance < common + 40) return 'legendary';
-
-  return 'winter';
+  return cards.filter(card => {
+    if (!Number.isFinite(idOf(card)) || !card.image || card.tier === 'mythical') return false;
+    const file = imagePath(card);
+    return /^https?:\/\//i.test(file) || fs.existsSync(file);
+  });
 }
 
 function pickCards(available, recent) {
-  const regular = available.filter(
-    card => !card.event
-  );
-
-  const winter = activeEvent()
-    ? available.filter(isWinter)
-    : [];
-
+  const now = Date.now();
+  const regular = available.filter(card => !card.event && card.tier !== 'mythical');
   const selected = [];
 
   for (let index = 0; index < 3; index++) {
-    const rarity = rollTier(winter.length > 0);
-
-    const pool = rarity === 'winter'
-      ? winter
-      : regular.filter(
-          card => tierOf(card) === rarity
-        );
+    const rarity = events.rollTier(Math.random, now, available);
+    const pool = events.poolFor(rarity, now, available);
 
     const unused = card =>
       !selected.some(
@@ -222,14 +159,7 @@ async function renderDrop(selected, serials) {
 }
 
 function wishlistSeason(entry) {
-  return [
-    '1',
-    's1',
-    'season1',
-    'season 1'
-  ].includes(
-    String(entry.season ?? 0).toLowerCase()
-  ) ? 1 : 0;
+  return catalogue.seasonNumber(entry.season ?? entry.cardSeason ?? 0);
 }
 
 async function wishlistData(db, selected) {
@@ -402,9 +332,9 @@ async function postDrop(
 
   const text =
     (
-      selected.some(isWinter)
-        ? '❄️ **Winter 26 Auto Drop!**'
-        : '🎴 **A New Season 1 Auto Drop!**'
+      selected.some(card => card.event)
+        ? '🎉 **Special Event Auto Drop!**'
+        : `🎴 **A New Season ${SEASON} Auto Drop!**`
     ) +
     '\n\n' +
     selected.map((card, index) =>
@@ -412,8 +342,8 @@ async function postDrop(
       `**${card.name}** #${serials[index]}` +
       (
         card.event
-          ? ' • Winter 26'
-          : ' • S1'
+          ? ` • ${events.get(card.event)?.shortName || card.appearance || card.event}`
+          : ` • S${SEASON}`
       )
     ).join('\n');
 
@@ -530,7 +460,7 @@ async function postDrop(
 
       let code;
       let extra;
-      let grootcane;
+      let eventRewards;
 
       await session.withTransaction(async () => {
         const now = Date.now();
@@ -630,27 +560,10 @@ async function postDrop(
           }
         );
 
-        // Auto drops have no dropper.
-        // Grootcane goes to successful claimers instead.
-        grootcane =
-          activeEvent(now) && Math.random() < 0.10
-            ? randomInt(30, 251)
-            : 0;
-
-        if (grootcane) {
-          await inventory.updateOne(
-            { userId },
-            {
-              $inc: {
-                'items.grootcane': grootcane
-              }
-            },
-            {
-              upsert: true,
-              session
-            }
-          );
-        }
+        // There is no dropper on automated drops. Successful claimers receive
+        // the same configured event claim rewards as manual drop claimers.
+        eventRewards = events.randomRewards('claim', Math.random, now);
+        await events.grant(db, userId, eventRewards, session);
       });
 
       committed = true;
@@ -679,8 +592,8 @@ async function postDrop(
         `• \`${code}\`` +
         (
           card.event
-            ? ' • Winter 26'
-            : ' • S1'
+            ? ` • ${events.get(card.event)?.shortName || card.appearance || card.event}`
+            : ` • S${SEASON}`
         ) +
         (
           extra
@@ -688,18 +601,20 @@ async function postDrop(
             : ''
         ) +
         (
-          grootcane
-            ? `\n${GROOTCANE} Found **${grootcane} Grootcanes!**`
+          Object.keys(eventRewards).length
+            ? '\n' + events.rewardLines(eventRewards).join('\n')
             : ''
+
         );
 
       await interaction.editReply({
         content:
           `✅ Claimed **${card.name}** • \`${code}\`` +
           (
-            grootcane
-              ? `\n${GROOTCANE} +${grootcane} Grootcanes`
+            Object.keys(eventRewards).length
+              ? '\n' + events.rewardLines(eventRewards).join('\n')
               : ''
+
           )
       });
 
@@ -773,7 +688,7 @@ module.exports = client => {
       const available = usableCards();
 
       console.log(
-        `[AutoDrop] Renderable S1 cards: ` +
+        `[AutoDrop] Renderable S${SEASON} cards: ` +
         `${available.length}/${cards.length}`
       );
 
@@ -822,7 +737,7 @@ module.exports = client => {
   runningClients.set(client, control);
 
   console.log(
-    '[AutoDrop] S1/Winter system started. Next drop in 90 minutes.'
+    `[AutoDrop] Season ${SEASON} system started. Next drop in 90 minutes.`
   );
 
   return control;

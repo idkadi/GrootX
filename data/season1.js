@@ -10120,7 +10120,7 @@ module.exports = [
     "event": "winter2026",
     "appearance": "Winter 2026",
     "frameable": false,
-    "image": "raw/winter/spiderman.png"
+    "image": "raw/winter/spiderman26.png"
   },
   {
     "id": 957,
@@ -10284,7 +10284,7 @@ module.exports = [
   },
   {
     "id": 973,
-    "name": "Spider-Gwen",
+    "name": "Hell Cat",
     "aka": [],
     "tier": "legendary",
     "event": "winter2026",
