@@ -1,3 +1,4 @@
+const gxEmojis = require("../data/emojis");
 const fs = require('fs');
 const path = require('path');
 const { randomInt } = require('crypto');
@@ -15,8 +16,8 @@ const renderCard = require('../utils/renderCard');
 const connectDB = require('../database');
 
 const SEASON = 1;
-const SEASON_EMOJI = '<:Season1:1555956879576793130>';
-const LEGENDARY = '<:legendary:1504511435974377552>';
+const SEASON_EMOJI = gxEmojis.seasons[1];
+const LEGENDARY = gxEmojis.tiers.legendary;
 
 const ITEMS = [
   'gauntlet',
@@ -170,9 +171,9 @@ async function execute(source) {
         String(card.tier || '').trim().toLowerCase() !== 'legendary' ||
         card.event ||
         !Number.isFinite(Number(card.id)) ||
-        typeof card.rawImage !== 'string' ||
+        typeof (card.rawImage || card.image) !== 'string' ||
         !fs.existsSync(
-          path.join(__dirname, '..', 'images', card.rawImage)
+          path.join(__dirname, '..', 'images', (card.rawImage || card.image))
         )
       ) {
         continue;

@@ -1,3 +1,4 @@
+const gxEmojis = require("../data/emojis");
 const {
   EmbedBuilder,
   ActionRowBuilder,
@@ -35,7 +36,8 @@ const catalog = Array.isArray(catalogData)
 const regular = catalog.filter(
   card =>
     !card.event &&
-    card.rawImage &&
+    String(card.tier).toLowerCase() !== "mythical" &&
+    (card.rawImage || card.image) &&
     Number.isFinite(Number(card.id))
 );
 
@@ -48,14 +50,15 @@ const active = new Set();
 const LEASE_MS = 20 * 60 * 1000;
 
 const COIN =
-  "<:grootcoin:1504742213110861834>";
+  gxEmojis.currencies.coins;
 
 const TIERS = {
-  common: "<:common:1504510702956839033>",
-  uncommon: "<:uncommon:1504510929210052698>",
-  rare: "<:rare:1504510606718275764>",
-  epic: "<:epic:1504510771214680175>",
-  legendary: "<:legendary:1504511435974377552>"
+  common: gxEmojis.tiers.common,
+  uncommon: gxEmojis.tiers.uncommon,
+  rare: gxEmojis.tiers.rare,
+  epic: gxEmojis.tiers.epic,
+  legendary: gxEmojis.tiers.legendary,
+  mythical: gxEmojis.tiers.mythical
 };
 
 const short = value =>

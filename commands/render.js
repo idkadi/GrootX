@@ -18,12 +18,12 @@ module.exports = {
       return message.reply("❌ Card not found.");
     }
 
-    if (!card.rawImage && !card.image) {
+    if (!(card.rawImage || card.image) && !card.image) {
       return message.reply("❌ This card has no image/rawImage.");
     }
 
     try {
-      const buffer = await renderCard(card, "000000");
+      const buffer = await renderCard({ ...card, season: 1 }, "000000", { season: 1, event: card.event });
 
       const attachment = new AttachmentBuilder(buffer, {
         name: `render-${card.id}.png`

@@ -1,3 +1,4 @@
+const gxEmojis = require("../data/emojis");
 const {
   EmbedBuilder,
   SlashCommandBuilder
@@ -6,8 +7,8 @@ const {
 const connectDB = require('../database');
 
 const SEASON_EMOJIS = {
-  0: '<:Season0:1555956910560256082>',
-  1: '<:Season1:1555956879576793130>'
+  0: gxEmojis.seasons[0],
+  1: gxEmojis.seasons[1]
 };
 
 async function execute(source, args = []) {

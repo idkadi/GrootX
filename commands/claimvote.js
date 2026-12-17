@@ -1,3 +1,4 @@
+const gxEmojis = require("../data/emojis");
 const { EmbedBuilder } = require("discord.js");
 const Topgg = require("@top-gg/sdk");
 
@@ -72,7 +73,7 @@ module.exports = {
         .setTitle("🗳️ Vote Reward Claimed")
         .setDescription(
           "Thank you for voting for GrootX!\n\n" +
-          "<:grootcoin:1504742213110861834> **700 Coins**\n" +
+          (gxEmojis.currencies.coins + " **700 Coins**\n") +
           "🎫 **1 Ultron Chip**"
         )
         .setTimestamp();

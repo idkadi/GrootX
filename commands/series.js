@@ -1,3 +1,4 @@
+const gxEmojis = require("../data/emojis");
 const {
   EmbedBuilder,
   ActionRowBuilder,
@@ -8,14 +9,14 @@ const {
 } = require("discord.js");
 
 const crypto = require("crypto");
-const season0Cards = require("../data/cards");
+const season0Cards = require("../data/season0");
 const season1Cards = require("../data/season1");
 const connectDB = require("../database");
 const renderCard = require("../utils/renderCard");
 
 const SEASON_EMOJIS = [
-  "<:Season0:1555956910560256082>",
-  "<:Season1:1555956879576793130>"
+  gxEmojis.seasons[0],
+  gxEmojis.seasons[1]
 ];
 
 const REWARDS = {
@@ -27,15 +28,16 @@ const REWARDS = {
 };
 
 const TIER_EMOJIS = {
-  common: "<:common:1504510702956839033>",
-  uncommon: "<:uncommon:1504510929210052698>",
-  rare: "<:rare:1504510606718275764>",
-  epic: "<:epic:1504510771214680175>",
-  legendary: "<:legendary:1504511435974377552>"
+  common: gxEmojis.tiers.common,
+  uncommon: gxEmojis.tiers.uncommon,
+  rare: gxEmojis.tiers.rare,
+  epic: gxEmojis.tiers.epic,
+  legendary: gxEmojis.tiers.legendary,
+  mythical: gxEmojis.tiers.mythical
 };
 
 const clean = value =>
-  String(value || "").trim().toLowerCase();
+  String(value ?? "").trim().toLowerCase();
 
 const clip = (value, length = 1024) =>
   String(value ?? "Unknown").slice(0, length) || "Unknown";
@@ -46,6 +48,207 @@ function normalizeSeason(card) {
   if (value === "0" || value === "s0") return 0;
   return -1;
 }
+
+// Previous appearance spellings remain valid reward identities after cleanup.
+const LEGACY_NAMES = {
+  "0": {
+    "The Amazing Spider-Man": [
+      "The Amazing Spider-man"
+    ],
+    "The Amazing Spider-Man 2": [
+      "The Amazing Spider-man 2"
+    ],
+    "Spider-Man: Homecoming": [
+      "Spider-man : Homecoming"
+    ],
+    "Spider-Man: Far From Home": [
+      "Spider-man : Far from Home",
+      "Spider-man : Far From Home"
+    ],
+    "Spider-Man: No Way Home": [
+      "Spider-man : No way home",
+      "Spider-man : No way Home"
+    ],
+    "Daredevil: Born Again": [
+      "Daredevil : Born Again"
+    ],
+    "Moon Knight": [
+      "Moonknight"
+    ],
+    "Deadpool & Wolverine": [
+      "Deadpool & Wolverine "
+    ],
+    "Fantastic Four: First Steps": [
+      "Fantastic Four : First Steps"
+    ],
+    "Captain America: The First Avenger": [
+      "Captain America : The First Avenger"
+    ],
+    "Spider-Man: Across the Spider-Verse": [
+      "Spider-man : Across the Spider-Verse",
+      "Spider-man : Across the Spider-verse"
+    ],
+    "Spider-Man: Into the Spider-Verse": [
+      "Spider-man : Into the Spider-Verse"
+    ],
+    "Captain America: The Winter Soldier": [
+      "Captain America : The Winter Soldier"
+    ],
+    "Venom: Let There Be Carnage": [
+      "Venom : Let There Be Carnage"
+    ],
+    "Venom: The Last Dance": [
+      "Venom : The Last Dance",
+      "Venom : The last dance"
+    ],
+    "Avengers: Age of Ultron": [
+      "Avengers : Age of Ultron"
+    ],
+    "Captain America: Civil War": [
+      "Captain America : Civil War"
+    ],
+    "Thor: Ragnarok": [
+      "Thor : Ragnarok"
+    ],
+    "Avengers: Infinity War": [
+      "Avengers : Infinity War"
+    ],
+    "Avengers: Endgame": [
+      "Avengers : Endgame"
+    ],
+    "She-Hulk: Attorney at Law": [
+      "She Hulk : Attorney At Law"
+    ],
+    "Thor: Love and Thunder": [
+      "Thor : Love and Thunder"
+    ],
+    "I Am Groot": [
+      "I am Groot"
+    ],
+    "Spider-Man (2002)": [
+      "Spider-man (2002)"
+    ],
+    "Guardians of the Galaxy Vol. 1": [
+      "Guardians of the galaxy volume 1"
+    ],
+    "Ultimate Spider-Man": [
+      "Ultimate Spider-man"
+    ],
+    "Shang-Chi and the Legend of the Ten Rings": [
+      "Shang-chi and the legend of ten rings"
+    ],
+    "Fantastic Four: Rise of the Silver Surfer": [
+      "Fantastic Four : The rise of Silver Surfer"
+    ],
+    "X-Men (2000)": [
+      "X-men (2000)"
+    ]
+  },
+  "1": {
+    "The Amazing Spider-Man": [
+      "The Amazing Spider-man"
+    ],
+    "The Amazing Spider-Man 2": [
+      "The Amazing Spider-man 2"
+    ],
+    "Spider-Man: Homecoming": [
+      "Spider-man : Homecoming"
+    ],
+    "Spider-Man: Far From Home": [
+      "Spider-man : Far from Home",
+      "Spider-man : Far From Home"
+    ],
+    "Spider-Man: No Way Home": [
+      "Spider-man : No way home",
+      "Spider-man : No way Home"
+    ],
+    "Daredevil: Born Again": [
+      "Daredevil : Born Again"
+    ],
+    "Moon Knight": [
+      "Moonknight"
+    ],
+    "Deadpool & Wolverine": [
+      "Deadpool & Wolverine "
+    ],
+    "Fantastic Four: First Steps": [
+      "Fantastic Four : First Steps"
+    ],
+    "Captain America: The First Avenger": [
+      "Captain America : The First Avenger"
+    ],
+    "Spider-Man: Across the Spider-Verse": [
+      "Spider-man : Across the Spider-Verse",
+      "Spider-man : Across the Spider-verse"
+    ],
+    "Spider-Man: Into the Spider-Verse": [
+      "Spider-man : Into the Spider-Verse"
+    ],
+    "Captain America: The Winter Soldier": [
+      "Captain America : The Winter Soldier"
+    ],
+    "Venom: Let There Be Carnage": [
+      "Venom : Let There Be Carnage"
+    ],
+    "Venom: The Last Dance": [
+      "Venom : The Last Dance",
+      "Venom : The last dance"
+    ],
+    "Avengers: Age of Ultron": [
+      "Avengers : Age of Ultron"
+    ],
+    "Captain America: Civil War": [
+      "Captain America : Civil War"
+    ],
+    "Thor: Ragnarok": [
+      "Thor : Ragnarok"
+    ],
+    "Avengers: Infinity War": [
+      "Avengers : Infinity War"
+    ],
+    "Avengers: Endgame": [
+      "Avengers : Endgame"
+    ],
+    "She-Hulk: Attorney at Law": [
+      "She Hulk : Attorney At Law"
+    ],
+    "Thor: Love and Thunder": [
+      "Thor : Love and Thunder"
+    ],
+    "I Am Groot": [
+      "I am Groot"
+    ],
+    "Spider-Man (2002)": [
+      "Spider-man (2002)"
+    ],
+    "Guardians of the Galaxy Vol. 1": [
+      "Guardians of the galaxy volume 1"
+    ],
+    "Ultimate Spider-Man": [
+      "Ultimate Spider-man"
+    ],
+    "Shang-Chi and the Legend of the Ten Rings": [
+      "Shang-chi and the legend of ten rings"
+    ],
+    "Fantastic Four: Rise of the Silver Surfer": [
+      "Fantastic Four : The rise of Silver Surfer"
+    ],
+    "X-Men (2000)": [
+      "X-men (2000)"
+    ],
+    "Thor: The Dark World": [
+      "Thor : The Dark World"
+    ]
+  }
+};
+const seriesKey = value => String(value ?? "").toLowerCase().replace(/\bvolume\b/g, "vol").replace(/\bthe\b/g, "").replace(/[^a-z0-9]/g, "");
+const SERIES_ALIASES = {
+  gotg: "Guardians of the Galaxy Vol. 1", gotg1: "Guardians of the Galaxy Vol. 1",
+  gotgvol1: "Guardians of the Galaxy Vol. 1", nwh: "Spider-Man: No Way Home",
+  ffh: "Spider-Man: Far From Home", endgame: "Avengers: Endgame",
+  infinitywar: "Avengers: Infinity War", aou: "Avengers: Age of Ultron",
+  atsv: "Spider-Man: Across the Spider-Verse", itsv: "Spider-Man: Into the Spider-Verse"
+};
 
 module.exports = {
   name: "series",
@@ -138,6 +341,16 @@ module.exports = {
       if (event) season = 1;
 
       const catalog = season === 0 ? season0Cards : season1Cards;
+      if (!event) {
+        const wanted = SERIES_ALIASES[seriesKey(query)] || query;
+        const names = [...new Set(catalog.filter(card => !card.event).map(card => card.appearance || card.show))];
+        const exact = names.find(name => seriesKey(name) === seriesKey(wanted));
+        const partial = names.filter(name => seriesKey(name).includes(seriesKey(wanted)));
+        const resolved = exact || (partial.length === 1 ? partial[0] : null);
+        if (!resolved) return await reply("❌ Series name is unknown or ambiguous. Use a fuller title or an alias such as gotg vol.1.");
+        query = clean(resolved);
+      }
+
 
       const seriesCards = catalog
         .filter(card => {
@@ -178,27 +391,13 @@ module.exports = {
       const balancesCol = db.collection("balances");
       const rewardsCol = db.collection("seriesRewards");
 
-      const claimKey = crypto
-        .createHash("sha256")
-        .update(JSON.stringify([seriesName, season, event]))
-        .digest("hex");
-
+      const claimNames = [...new Set([seriesName, ...(LEGACY_NAMES[season]?.[seriesName] || [])])];
+      const claimKeys = claimNames.map(name => crypto.createHash("sha256")
+        .update(JSON.stringify([name, season, event])).digest("hex"));
+      const claimKey = claimKeys[0];
       const claimField = `seriesClaims.${claimKey}`;
-
-      const rewardFilter = {
-        userId,
-        series: seriesName,
-        season,
-        ...(event
-          ? { event }
-          : {
-              $or: [
-                { event: "" },
-                { event: null },
-                { event: { $exists: false } }
-              ]
-            })
-      };
+      const rewardFilter = { userId, series: { $in: claimNames }, season,
+        ...(event ? { event } : { $or: [{ event: "" }, { event: null }, { event: { $exists: false } }] }) };
 
       let ownedIds = new Set();
       let alreadyClaimed = false;
@@ -221,7 +420,7 @@ module.exports = {
 
           balancesCol.findOne(
             { userId },
-            { projection: { [claimField]: 1 } }
+            { projection: { seriesClaims: 1 } }
           )
         ]);
 
@@ -235,7 +434,7 @@ module.exports = {
         );
 
         alreadyClaimed = Boolean(
-          oldClaim || balanceClaim?.seriesClaims?.[claimKey]
+          oldClaim || claimKeys.some(key => balanceClaim?.seriesClaims?.[key])
         );
       }
 
@@ -324,7 +523,7 @@ module.exports = {
             {
               name: "🎁 Completion Reward",
               value:
-                "<:grootcoin:1504742213110861834> " +
+                (gxEmojis.currencies.coins + " ") +
                 `**${totalReward.toLocaleString()} Coins**`,
               inline: true
             },
@@ -509,7 +708,7 @@ module.exports = {
             const payment = await balancesCol.updateOne(
               {
                 userId,
-                [claimField]: { $exists: false }
+                ...Object.fromEntries(claimKeys.map(key => [`seriesClaims.${key}`, { $exists: false }]))
               },
               {
                 $inc: { coins: totalReward },

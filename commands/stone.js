@@ -1,4 +1,4 @@
-const cards = require('../data/cards');
+const cards = require('../data/season0');
 const season1Cards = require('../data/season1');
 const renderCard = require('../utils/renderCard');
 const connectDB = require('../database');
@@ -293,6 +293,10 @@ async function run(source, args = []) {
       const tier = String(old.tier)
         .trim()
         .toLowerCase();
+
+      if (String(old?.tier || owned.tier).toLowerCase() === "mythical") {
+        throw new Error("Mythical cards cannot be randomly transformed; no stone was used.");
+      }
 
       // Same season, same tier, same event.
       // Ordinary cards cannot become event cards.

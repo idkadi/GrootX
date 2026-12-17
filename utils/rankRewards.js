@@ -1,13 +1,14 @@
-const cards = require("../data/cards");
+const gxEmojis = require("../data/emojis");
+const cards = require("../data/season0");
 const { getRankEmoji } = require("./ranks");
 
 function getTierEmoji(tier) {
   switch (String(tier || "").toLowerCase()) {
-    case "common": return "<:common:1504510702956839033>";
-    case "uncommon": return "<:uncommon:1504510929210052698>";
-    case "rare": return "<:rare:1504510606718275764>";
-    case "epic": return "<:epic:1504510771214680175>";
-    case "legendary": return "<:legendary:1504511435974377552>";
+    case "common": return gxEmojis.tiers.common;
+    case "uncommon": return gxEmojis.tiers.uncommon;
+    case "rare": return gxEmojis.tiers.rare;
+    case "epic": return gxEmojis.tiers.epic;
+    case "legendary": return gxEmojis.tiers.legendary;
     default: return "❓";
   }
 }

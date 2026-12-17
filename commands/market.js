@@ -1,3 +1,4 @@
+const gxEmojis = require("../data/emojis");
 const cards = require('../data/season1');
 const connectDB = require('../database');
 const renderCard = require('../utils/renderCard');
@@ -14,7 +15,7 @@ const {
 
 const SEASON = 1;
 const S1 = '**S1**';
-const COIN = '<:grootcoin:1504742213110861834>';
+const COIN = gxEmojis.currencies.coins;
 
 const REFRESH = 20 * 60 * 60 * 1000;
 const IST = 330 * 60 * 1000;
@@ -30,11 +31,12 @@ const PRICES = {
 };
 
 const EMOJIS = {
-  common: '<:common:1504510702956839033>',
-  uncommon: '<:uncommon:1504510929210052698>',
-  rare: '<:rare:1504510606718275764>',
-  epic: '<:epic:1504510771214680175>',
-  legendary: '<:legendary:1504511435974377552>'
+  common: gxEmojis.tiers.common,
+  uncommon: gxEmojis.tiers.uncommon,
+  rare: gxEmojis.tiers.rare,
+  epic: gxEmojis.tiers.epic,
+  legendary: gxEmojis.tiers.legendary,
+  mythical: gxEmojis.tiers.mythical
 };
 
 const imageCache = new Map();
@@ -68,7 +70,7 @@ function eligible(card, tier) {
     ) &&
     String(card.tier || '').toLowerCase() === tier &&
     Number.isFinite(Number(card.id)) &&
-    !!card.rawImage
+    !!(card.rawImage || card.image)
   );
 }
 

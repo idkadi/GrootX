@@ -1,3 +1,4 @@
+const gxEmojis = require("../data/emojis");
 const { EmbedBuilder, SlashCommandBuilder } = require("discord.js");
 const connectDB = require("../database");
 const COOLDOWN = 7 * 24 * 60 * 60 * 1000;
@@ -40,10 +41,10 @@ async function execute(message) {
         await db.collection("inventory").updateOne({ userId }, { $inc: { "items.grootcane": 500 , "items.winter_pack": 1 } }, { upsert: true, session });
       }
       const balance = await db.collection("balances").findOne({ userId }, { session });
-      const lines = ["<:grootcoin:1504742213110861834> You received **4000 Coins!**"];
+      const lines = [(gxEmojis.currencies.coins + " You received **4000 Coins!**")];
       if (winterActive) {
-        lines.push("<:grootcane:1576907932975628389> You received **500 Grootcanes!**");
-        lines.push("<:winterpack:1576908078798864494> You received **1 Winter Pack!**");
+        lines.push((gxEmojis.currencies.grootcane + " You received **500 Grootcanes!**"));
+        lines.push((gxEmojis.packs.winter + " You received **1 Winter Pack!**"));
       }
       result = { embeds: [new EmbedBuilder().setColor(winterActive ? 0x80dfff : 0xffd700)
         .setTitle("🎁 Weekly Reward Claimed!").setDescription(lines.join("\n"))

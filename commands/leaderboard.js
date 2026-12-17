@@ -10,7 +10,7 @@ const {
 } = require("discord.js");
 
 const connectDB = require("../database");
-const cards0 = require("../data/cards");
+const cards0 = require("../data/season0");
 const cards1 = require("../data/season1");
 
 const {

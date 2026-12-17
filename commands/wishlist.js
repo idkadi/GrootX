@@ -1,9 +1,10 @@
+const gxEmojis = require("../data/emojis");
 const {
   EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle,
   StringSelectMenuBuilder, AttachmentBuilder, SlashCommandBuilder
 } = require("discord.js");
 const connectDB = require("../database");
-const season0Data = require("../data/cards.js");
+const season0Data = require("../data/season0.js");
 const season1Data = require("../data/season1.js");
 const renderCard = require("../utils/renderCard");
 const path = require("path");
@@ -31,8 +32,8 @@ async function wishlistCollection() {
 
 const PER_PAGE = 15;
 const SEASON_EMOJIS = [
-  "<:Season0:1555956910560256082>",
-  "<:Season1:1555956879576793130>"
+  gxEmojis.seasons[0],
+  gxEmojis.seasons[1]
 ];
 
 const toArray = data => Array.isArray(data) ? data : data?.cards || [];
@@ -45,14 +46,16 @@ const rarity = card => isHalloween(card)
   : card.tier || card.rarity || "Unknown";
 
 function cardEmoji(card) {
+  if (String(card.tier).toLowerCase() === "mythical") return gxEmojis.tiers.mythical;
   if (isHalloween(card)) return "🎃";
 
   return {
-    common: "<:common:1504510702956839033>",
-    uncommon: "<:uncommon:1504510929210052698>",
-    rare: "<:rare:1504510606718275764>",
-    epic: "<:epic:1504510771214680175>",
-    legendary: "<:legendary:1504511435974377552>"
+    common: gxEmojis.tiers.common,
+    uncommon: gxEmojis.tiers.uncommon,
+    rare: gxEmojis.tiers.rare,
+    epic: gxEmojis.tiers.epic,
+    legendary: gxEmojis.tiers.legendary,
+  mythical: gxEmojis.tiers.mythical
   }[String(card.tier || card.rarity || "").toLowerCase()] || "❓";
 }
 
@@ -77,18 +80,6 @@ function resolve(entry) {
 }
 
 async function wishlistImage(card) {
-  // S0 image files already contain their original card design.
-  if (card.season === 0 && card.image) {
-    if (/^https?:\/\//i.test(card.image)) return card.image;
-
-    const image = String(card.image).replace(/\\/g, "/");
-    return path.resolve(
-      __dirname,
-      "..",
-      image.startsWith("images/") ? image : `images/${image}`
-    );
-  }
-
   return renderCard(card, "?", {
     season: card.season,
     event: card.event
@@ -96,7 +87,7 @@ async function wishlistImage(card) {
 }
 
 // Spider-Man and Spider Man both match.
-const searchText = value => String(value || "")
+const searchText = value => String(value ?? "")
   .toLowerCase()
   .replace(/[^\p{L}\p{N}]/gu, "");
 
@@ -382,6 +373,7 @@ async function showWishlist(ctx, target) {
 
     if (mode === "image" && list.length) {
       const card = list[index];
+      if (String(card.tier).toLowerCase() === "mythical") embed.setColor(0x000000);
       const k = key({ cardId: card.id, season: card.season });
 
       try {

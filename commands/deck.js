@@ -1,7 +1,8 @@
+const gxEmojis = require("../data/emojis");
 const fs = require("fs");
 const path = require("path");
 
-const cards0 = require("../data/cards");
+const cards0 = require("../data/season0");
 const cards1 = require("../data/season1");
 const connectDB = require("../database");
 
@@ -70,27 +71,7 @@ async function createDeckImage(cards) {
   return canvas.toBuffer("image/png");
 }
 
-function getTierEmoji(tier) {
-  switch ((tier || "").toLowerCase()) {
-    case "common":
-      return "<:common:1504510702956839033>";
-
-    case "uncommon":
-      return "<:uncommon:1504510929210052698>";
-
-    case "rare":
-      return "<:rare:1504510606718275764>";
-
-    case "epic":
-      return "<:epic:1504510771214680175>";
-
-    case "legendary":
-      return "<:legendary:1504511435974377552>";
-
-    default:
-      return "❓";
-  }
-}
+function getTierEmoji(tier) { return require("../data/emojis").tiers[String(tier || "").toLowerCase()] || "🎴"; }
 
 const clean = value =>
   String(value ?? "").trim().toLowerCase();

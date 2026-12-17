@@ -1,3 +1,4 @@
+const gxEmojis = require("../data/emojis");
 const { EmbedBuilder, SlashCommandBuilder } = require("discord.js");
 const connectDB = require("../database");
 const COOLDOWN = 24 * 60 * 60 * 1000;
@@ -40,9 +41,9 @@ async function execute(message) {
         await db.collection("inventory").updateOne({ userId }, { $inc: { "items.grootcane": 250  } }, { upsert: true, session });
       }
       const balance = await db.collection("balances").findOne({ userId }, { session });
-      const lines = ["<:grootcoin:1504742213110861834> You received **500 Coins!**"];
+      const lines = [(gxEmojis.currencies.coins + " You received **500 Coins!**")];
       if (winterActive) {
-        lines.push("<:grootcane:1576907932975628389> You received **250 Grootcanes!**");
+        lines.push((gxEmojis.currencies.grootcane + " You received **250 Grootcanes!**"));
         
       }
       result = { embeds: [new EmbedBuilder().setColor(winterActive ? 0x80dfff : 0xffd700)

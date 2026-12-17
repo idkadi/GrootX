@@ -62,6 +62,13 @@ async function renderCard(
   ownedCard = null,
   returnCanvas = false
 ) {
+  // New databases store raw artwork in image. Legacy databases may still have
+  // both a pre-rendered image and rawImage, so keep rawImage compatibility.
+  const artwork = card.rawImage || card.image;
+  const tierKey = String(card.tier || "common").trim().toLowerCase();
+  const ownedEvent = String(ownedCard?.event || card.event || "").trim();
+  const frameable = card.frameable !== false && !ownedEvent && tierKey !== "mythical";
+
   const seasonValue = String(
     ownedCard?.season ??
     ownedCard?.cardSeason ??
@@ -80,9 +87,9 @@ async function renderCard(
 
   // Ownership is authoritative when supplied.
   // The fallback supports callers passing a merged owned card.
-  const frameId = ownedCard
-    ? ownedCard.frameId
-    : card.frameId;
+  const frameId = frameable
+    ? (ownedCard ? ownedCard.frameId : card.frameId)
+    : null;
 
   const frameList = Array.isArray(frames)
     ? frames
@@ -124,7 +131,8 @@ async function renderCard(
       uncommon: "#C0C0C0",
       rare: "#FFD700",
       epic: "#8000FF",
-      legendary: "#E53935"
+      legendary: "#E53935",
+      mythical: "#000000"
     };
 
     const tier = String(
@@ -134,9 +142,9 @@ async function renderCard(
     const tierColor =
       tierColors[tier] || tierColors.common;
 
-    if (!card.rawImage) {
+    if (!artwork) {
       throw new Error(
-        `Season 0 card ${card.id} is missing rawImage.`
+        `Season 0 card ${card.id} is missing image artwork.`
       );
     }
 
@@ -144,7 +152,7 @@ async function renderCard(
       __dirname,
       "..",
       "images",
-      card.rawImage
+      artwork
     );
 
     const rawImage = await cachedAsset(imagePath);
@@ -296,9 +304,9 @@ async function renderCard(
   const canvas = createCanvas(W, H);
   const ctx = canvas.getContext("2d");
 
-  if (!card.rawImage) {
+  if (!artwork) {
     throw new Error(
-      `Card ${card.id} is missing rawImage.`
+      `Card ${card.id} is missing image artwork.`
     );
   }
 
@@ -306,7 +314,7 @@ async function renderCard(
     __dirname,
     "..",
     "images",
-    card.rawImage
+    artwork
   );
 
   const rawImage = await cachedAsset(imagePath);
@@ -378,6 +386,7 @@ async function renderCard(
     rare:      { x: 180, width: 694, top: 1110, bottom: 1295, name: 68, detail: 38, color: "#FFFFFF" },
     epic:      { x: 175, width: 704, top: 1140, bottom: 1310, name: 66, detail: 36, color: "#FFFFFF" },
     legendary: { x: 185, width: 684, top: 1140, bottom: 1305, name: 68, detail: 38, color: "#FFFFFF" },
+    mythical:  { x: 185, width: 684, top: 1140, bottom: 1305, name: 68, detail: 38, color: "#FFFFFF" },
     winter:    { x: 205, width: 644, top: 1140, bottom: 1340, name: 74, detail: 42, color: "#FFFFFF" },
     halloween: { x: 205, width: 644, top: 1140, bottom: 1340, name: 74, detail: 42, color: "#FFFFFF" }
   };
@@ -435,7 +444,7 @@ async function renderCard(
   let y = layout.top + (panelHeight - totalHeight) / 2;
   for (const block of [nameBlock, detailBlock]) {
     ctx.font = `700 ${block.size}px Oswald`;
-    const glowName = block === nameBlock && (tier === "legendary" || isHalloween || isWinter);
+    const glowName = block === nameBlock && (tier === "legendary" || tier === "mythical" || isHalloween || isWinter);
     ctx.shadowColor = glowName ? "rgba(255,255,255,0.95)" : "rgba(0,0,0,0.9)";
     ctx.shadowBlur = glowName ? 14 : 3;
     for (const line of block.lines) {
@@ -460,7 +469,7 @@ async function renderCard(
 
 // Existing callers still receive PNG buffers. Battle callers skip PNG round trips.
 renderCard.thumbnail = function(card, serial, ownedCard, width, height) {
-  const printed = [card.id, card.rawImage, card.name, card.appearance, card.show,
+  const printed = [card.id, card.rawImage, card.image, card.frameable, card.name, card.appearance, card.show,
     card.movie, card.tier, card.season, card.event, card.series, card.frameId];
   const ownership = ownedCard == null ? null : [ownedCard.season,
     ownedCard.cardSeason, ownedCard.frameId, ownedCard.event];

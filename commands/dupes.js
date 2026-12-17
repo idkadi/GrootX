@@ -1,4 +1,5 @@
-const season0Cards = require("../data/cards");
+const gxEmojis = require("../data/emojis");
+const season0Cards = require("../data/season0");
 const season1Cards = require("../data/season1");
 
 const {
@@ -16,32 +17,18 @@ const renderCard = require("../utils/renderCard");
 const path = require("path");
 
 const SEASON_EMOJIS = [
-  "<:Season0:1555956910560256082>",
-  "<:Season1:1555956879576793130>"
+  gxEmojis.seasons[0],
+  gxEmojis.seasons[1]
 ];
 
 const isHalloween = (card, entry = {}) =>
   (entry.event || card.event) === "halloween2026";
 
 const cardEmoji = (card, entry) =>
+  String(card.tier).toLowerCase() === "mythical" ? gxEmojis.tiers.mythical :
   isHalloween(card, entry) ? "🎃" : getTierEmoji(card.tier);
 
-function getTierEmoji(tier) {
-  switch (String(tier || "").toLowerCase()) {
-    case "common":
-      return "<:common:1504510702956839033>";
-    case "uncommon":
-      return "<:uncommon:1504510929210052698>";
-    case "rare":
-      return "<:rare:1504510606718275764>";
-    case "epic":
-      return "<:epic:1504510771214680175>";
-    case "legendary":
-      return "<:legendary:1504511435974377552>";
-    default:
-      return "❓";
-  }
-}
+function getTierEmoji(tier) { return require("../data/emojis").tiers[String(tier || "").toLowerCase()] || "🎴"; }
 
 function getSeason(entry) {
   // Legacy records without a season belong to Season 0.
@@ -89,7 +76,7 @@ module.exports = {
         .setName("tier")
         .setDescription("Optional rarity filter")
         .addChoices(
-          ...["common", "uncommon", "rare", "epic", "legendary"].map(
+          ...["common", "uncommon", "rare", "epic", "legendary", "mythical"].map(
             tier => ({ name: tier, value: tier })
           )
         )
@@ -164,7 +151,8 @@ module.exports = {
         "uncommon",
         "rare",
         "epic",
-        "legendary"
+        "legendary",
+        "mythical"
       ];
 
       let tierFilter = null;
@@ -430,19 +418,6 @@ module.exports = {
         let buffer = imageCache.get(cacheKey);
 
         if (!buffer) {
-          if (season === 0 && card.image) {
-            const image = String(card.image).replace(/\\/g, "/");
-
-            buffer = /^https?:\/\//i.test(image)
-              ? image
-              : path.resolve(
-                  __dirname,
-                  "..",
-                  image.startsWith("images/")
-                    ? image
-                    : `images/${image}`
-                );
-          } else {
             buffer = await renderCard(
               { ...card, season },
               entry.serial ?? "?",
@@ -452,7 +427,6 @@ module.exports = {
                 event: entry.event || card.event
               }
             );
-          }
 
           imageCache.set(cacheKey, buffer);
 
@@ -467,7 +441,7 @@ module.exports = {
         });
 
         const embed = new EmbedBuilder()
-          .setColor(0x00aeff)
+          .setColor(String(card.tier).toLowerCase() === "mythical" ? 0x000000 : 0x00aeff)
           .setTitle(`${getSeasonEmoji(season)} ${card.name}`)
           .setDescription(
             `${cardEmoji(card, entry)} **${

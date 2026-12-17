@@ -1,3 +1,4 @@
+const gxEmojis = require("../data/emojis");
 const {
   EmbedBuilder,
   SlashCommandBuilder
@@ -5,11 +6,11 @@ const {
 
 const WINTER_PACK_COST = 3000;
 
-const COIN = "<:grootcoin:1504742213110861834>";
-const CHIP = "<:chipslogo:1519287944421048320>";
-const VIBRANIUM = "<:vibranium:1558406389284741150>";
-const PACK = "<:winterpack:1576908078798864494>";
-const GROOTCANE = "<:grootcane:1576907932975628389>";
+const COIN = gxEmojis.currencies.coins;
+const CHIP = gxEmojis.currencies.ultronChips;
+const VIBRANIUM = gxEmojis.currencies.vibranium;
+const PACK = gxEmojis.packs.winter;
+const GROOTCANE = gxEmojis.currencies.grootcane;
 
 async function execute(message) {
   const isSlash =
@@ -30,7 +31,7 @@ async function execute(message) {
       {
         name: `${COIN} Coin Shop`,
         value:
-          "<:guantlet:1504854241360085066> **Gauntlet — 15,000 Coins**\n" +
+          (gxEmojis.items.gauntlet + " **Gauntlet — 15,000 Coins**\n") +
           "Required for the Snap system.\n\n" +
           "📜 **Trade Voucher — 3,000 Coins**\n" +
           "Trade access for 30 days.\n\n" +
@@ -62,19 +63,19 @@ async function execute(message) {
           "**Each batch: 2,500 Vibranium → 3 units of one weapon.**\n" +
           "Earn Vibranium by burning cards. Use `/craft` or `!craft`.\n\n" +
 
-          "<:webshooter:1558404855071113236> **Web Shooter • 1 energy**\n" +
+          (gxEmojis.weapons.webshooter + " **Web Shooter • 1 energy**\n") +
           "Lock one empty enemy slot until the start of round 6.\n\n" +
 
-          "<:capshield:1558405113050177636> **Captain America's Shield • 1 energy**\n" +
+          (gxEmojis.weapons.captain_shield + " **Captain America's Shield • 1 energy**\n") +
           "Secretly protect one location. Block the next enemy weapon there, then break.\n\n" +
 
-          "<:mjolnir:1558405891722846318> **Mjolnir • 3 energy**\n" +
+          (gxEmojis.weapons.mjolnir + " **Mjolnir • 3 energy**\n") +
           "Dismantle one enemy card, removing it and its points from the battle.\n\n" +
 
-          "<:arc:1558405297536634940> **Arc Reactor • 2 energy**\n" +
+          (gxEmojis.weapons.arc_reactor + " **Arc Reactor • 2 energy**\n") +
           "Add +10 points to your side at one location.\n\n" +
 
-          "<:claws:1558407325256261652> **Wolverine's Claws • 2 energy**\n" +
+          (gxEmojis.weapons.wolverine_claws + " **Wolverine's Claws • 2 energy**\n") +
           "Apply −10 points to the enemy side at one location."
       },
       

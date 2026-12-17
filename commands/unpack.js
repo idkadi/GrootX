@@ -1,3 +1,4 @@
+const gxEmojis = require("../data/emojis");
 const { randomInt } = require('crypto');
 
 const {
@@ -16,9 +17,9 @@ const PACKS = {
   winter26: {
     name: 'Winter 26', inventoryKey: 'winter_pack', season: 1,
     event: 'winter2026', color: 0x80dfff,
-    emoji: '<:winterpack:1576908078798864494>',
+    emoji: gxEmojis.packs.winter,
     aliases: ['winter', 'winter pack', 'winter26', 'winter 26', 'winter2026', 'winter 2026'],
-    getCards: () => season1.filter(card => card.event === 'winter2026')
+    getCards: () => season1.filter(card => card.event === 'winter2026' && String(card.tier).toLowerCase() !== 'mythical')
   },
   halloween26: {
     name: 'Halloween 26',
@@ -26,7 +27,7 @@ const PACKS = {
     season: 1,
     event: 'halloween2026',
     color: 0xff8c00,
-    emoji: '<:halloweenpack:1555956375979425963>',
+    emoji: gxEmojis.packs.halloween,
 
     aliases: [
       'halloween 26',
@@ -39,7 +40,7 @@ const PACKS = {
 
     getCards: () =>
       season1.filter(
-        card => card.event === 'halloween2026'
+        card => card.event === 'halloween2026' && String(card.tier).toLowerCase() !== 'mythical'
       )
   }
 };
@@ -47,7 +48,7 @@ const PACKS = {
 const activeUsers = new Set();
 
 const normalize = value =>
-  String(value || '')
+  String(value ?? '')
     .trim()
     .toLowerCase()
     .replace(/[_-]+/g, ' ')

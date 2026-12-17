@@ -1,3 +1,4 @@
+const gxEmojis = require("../data/emojis");
 const {
   EmbedBuilder,
   ActionRowBuilder,
@@ -15,95 +16,40 @@ try {
   backgrounds = [];
 }
 
-const VIBRANIUM_EMOJI = "<:vibranium:1558406389284741150>";
+const VIBRANIUM_EMOJI = gxEmojis.currencies.vibranium;
 
 // Weapon quantities are stored in inventory.weapons.
 // Crafting and battle commands must use these same keys.
 const WEAPONS = {
   web_shooter: {
     name: "Web Shooter",
-    emoji: "<:webshooter:1558404855071113236>",
+    emoji: gxEmojis.weapons.webshooter,
     energy: 2
   },
   cap_shield: {
     name: "Captain America's Shield",
-    emoji: "<:capshield:1558405113050177636>",
+    emoji: gxEmojis.weapons.captain_shield,
     energy: 2
   },
   arc_reactor: {
     name: "Arc Reactor",
-    emoji: "<:arc:1558405297536634940>",
+    emoji: gxEmojis.weapons.arc_reactor,
     energy: 2
   },
   mjolnir: {
     name: "Mjolnir",
-    emoji: "<:mjolnir:1558405891722846318>",
+    emoji: gxEmojis.weapons.mjolnir,
     energy: 2
   },
   wolverine_claws: {
     name: "Wolverine's Claws",
-    emoji: "<:claws:1558407325256261652>",
+    emoji: gxEmojis.weapons.wolverine_claws,
     energy: 2
   }
 };
 
-function getItemEmoji(item) {
-  switch (item) {
-    case "space_stone":
-      return "<:space:1504749742683324506>";
-    case "mind_stone":
-      return "<:mind:1504749347592605716>";
-    case "reality_stone":
-      return "<:reality:1504749391645376542>";
-    case "power_stone":
-      return "<:power:1504749435177930857>";
-    case "time_stone":
-      return "<:time:1504749635829239839>";
-    case "soul_stone":
-      return "<:soul:1504749686911799296>";
-    case "space_shard":
-      return "<:spaceshards:1504767068480995429>";
-    case "mind_shard":
-      return "<:mindsshards:1504767348517638195>";
-    case "reality_shard":
-      return "<:realityshards:1504767197883531386>";
-    case "power_shard":
-      return "<:powershards:1504767126462926949>";
-    case "time_shard":
-      return "<:timeshards:1504766994074046525>";
-    case "soul_shard":
-      return "<:soulshards:1504767256775757845>";
-    case "groot_candy":
-      return "<:grootcandy:1555950722816675870>";
-    case "halloween_pack":
-      return "<:halloweenpack:1555956375979425963>";
-    case "token":
-      return "🎟️";
-    case "shard_booster":
-      return "🍁";
-    case "extra_drop":
-      return "🎲";
-    case "gauntlet":
-      return "<:guantlet:1504854241360085066>";
-    case "album":
-      return "📖";
-    case "page":
-      return "📄";
-    default:
-      return "📦";
-  }
-}
-
-function formatItemName(item) {
-  if (item === "halloween_pack") {
-    return "Halloween Card Pack";
-  }
-
-  return item
-    .split("_")
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-}
+function getItemEmoji(item) { return gxEmojis.itemEmoji(item); }
+function formatItemName(item) { return gxEmojis.itemName(item); }
 
 const infinityStones = [
   "space_stone",
@@ -328,8 +274,7 @@ async function makeEmbed(message, pageType) {
     title = "📦 Others";
 
     const others = Object.entries({
-      groot_candy: 0,
-      halloween_pack: 0,
+      ...Object.fromEntries(Object.keys(gxEmojis.itemDefinitions).filter(key => gxEmojis.itemDefinitions[key].currency || /_pack$/.test(key)).map(key => [key, 0])),
       ...userInventory
     }).filter(([item]) =>
       !infinityStones.includes(item) &&

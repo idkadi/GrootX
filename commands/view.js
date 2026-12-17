@@ -1,4 +1,5 @@
-const season0Cards = require("../data/cards");
+const gxEmojis = require("../data/emojis");
+const season0Cards = require("../data/season0");
 const season1Cards = require("../data/season1");
 
 const {
@@ -11,20 +12,21 @@ const connectDB = require("../database");
 const renderCard = require("../utils/renderCard");
 
 const SEASONS = [
-  "<:Season0:1555956910560256082>",
-  "<:Season1:1555956879576793130>"
+  gxEmojis.seasons[0],
+  gxEmojis.seasons[1]
 ];
 
 const TIERS = {
-  common: ["<:common:1504510702956839033>", 0xcd7f32],
-  uncommon: ["<:uncommon:1504510929210052698>", 0xc0c0c0],
-  rare: ["<:rare:1504510606718275764>", 0xffd700],
-  epic: ["<:epic:1504510771214680175>", 0x8000ff],
-  legendary: ["<:legendary:1504511435974377552>", 0xe53935]
+  common: [gxEmojis.tiers.common, 0xcd7f32],
+  uncommon: [gxEmojis.tiers.uncommon, 0xc0c0c0],
+  rare: [gxEmojis.tiers.rare, 0xffd700],
+  epic: [gxEmojis.tiers.epic, 0x8000ff],
+  legendary: [gxEmojis.tiers.legendary, 0xe53935],
+  mythical: [gxEmojis.tiers.mythical, 0x000000]
 };
 
 const eventKey = value =>
-  String(value || "").trim().toLowerCase();
+  String(value ?? "").trim().toLowerCase();
 
 const limit = (value, length = 1024) =>
   String(value ?? "Unknown").slice(0, length) || "Unknown";
@@ -146,7 +148,7 @@ module.exports = {
         );
       }
 
-      if (!card.rawImage) {
+      if (!(card.rawImage || card.image)) {
         return await reply(
           "❌ This card's raw image is missing from its catalog entry. " +
           "Please report its code to the bot owner."
@@ -202,7 +204,7 @@ module.exports = {
             : `${limit(card.tier, 50)} default`;
 
       const embed = new EmbedBuilder()
-        .setColor(halloween ? 0xf28c28 : color)
+        .setColor(tier === "mythical" ? 0x000000 : halloween ? 0xf28c28 : color)
         .setTitle(
           limit(
             `${SEASONS[season]} ${tierEmoji} ` +

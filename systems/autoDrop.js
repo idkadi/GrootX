@@ -1,3 +1,4 @@
+const gxEmojis = require("../data/emojis");
 const fs = require('fs');
 const path = require('path');
 const { randomInt } = require('crypto');
@@ -26,7 +27,7 @@ const END = Date.parse(
 );
 
 const GROOTCANE =
-  '<:grootcane:1576907932975628389>';
+  gxEmojis.currencies.grootcane;
 
 const runningClients = new WeakMap();
 const claimLocks = globalThis[Symbol.for("grootx.claimLocks")] ??= new Set();
@@ -49,24 +50,25 @@ function emoji(card) {
   if (card.event) return '❄️';
 
   return {
-    common: '<:common:1504510702956839033>',
-    uncommon: '<:uncommon:1504510929210052698>',
-    rare: '<:rare:1504510606718275764>',
-    epic: '<:epic:1504510771214680175>',
-    legendary: '<:legendary:1504511435974377552>'
+    common: gxEmojis.tiers.common,
+    uncommon: gxEmojis.tiers.uncommon,
+    rare: gxEmojis.tiers.rare,
+    epic: gxEmojis.tiers.epic,
+    legendary: gxEmojis.tiers.legendary,
+  mythical: gxEmojis.tiers.mythical
   }[tierOf(card)] || '🎴';
 }
 
 function usableCards() {
   return cards.filter(card =>
     Number.isFinite(idOf(card)) &&
-    typeof card.rawImage === 'string' &&
+    typeof (card.rawImage || card.image) === 'string' &&
     fs.existsSync(
       path.join(
         __dirname,
         '..',
         'images',
-        card.rawImage
+        (card.rawImage || card.image)
       )
     )
   );
@@ -76,9 +78,9 @@ function rollTier(winterAvailable) {
   const chance = Math.random() * 100;
 
   // During Winter:
-  // Common 57.5%, Uncommon 27.5%, Rare 10%,
-  // Epic 2.2%, Legendary 0.3%, Winter 2.5%.
-  const common = winterAvailable ? 57.5 : 60;
+  // Common 59.5%, Uncommon 27.5%, Rare 10%,
+  // Epic 2.2%, Legendary 0.3%, Winter 0.5%.
+  const common = winterAvailable ? 59.5 : 60;
 
   if (chance < common) return 'common';
   if (chance < common + 27.5) return 'uncommon';
@@ -91,11 +93,11 @@ function rollTier(winterAvailable) {
 
 function pickCards(available, recent) {
   const regular = available.filter(
-    card => !card.event
+    card => !card.event && tierOf(card) !== "mythical"
   );
 
   const winter = activeEvent()
-    ? available.filter(isWinter)
+    ? available.filter(card => isWinter(card) && tierOf(card) !== "mythical")
     : [];
 
   const selected = [];
@@ -634,7 +636,7 @@ async function postDrop(
         // Grootcane goes to successful claimers instead.
         grootcane =
           activeEvent(now) && Math.random() < 0.10
-            ? randomInt(30, 251)
+            ? randomInt(30, 100)
             : 0;
 
         if (grootcane) {

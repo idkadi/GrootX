@@ -1,3 +1,4 @@
+const gxEmojis = require("../data/emojis");
 const {
   EmbedBuilder,
   ActionRowBuilder,
@@ -6,13 +7,13 @@ const {
   SlashCommandBuilder
 } = require("discord.js");
 
-const season0Cards = require("../data/cards");
+const season0Cards = require("../data/season0");
 const season1Cards = require("../data/season1");
 const connectDB = require("../database");
 
 const SEASON_EMOJIS = [
-  "<:Season0:1555956910560256082>",
-  "<:Season1:1555956879576793130>"
+  gxEmojis.seasons[0],
+  gxEmojis.seasons[1]
 ];
 
 const PER_PAGE = 12;

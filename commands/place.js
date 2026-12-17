@@ -3,14 +3,14 @@ const path = require("path");
 const { SlashCommandBuilder } = require("discord.js");
 
 const connectDB = require("../database");
-const season0Cards = require("../data/cards");
+const season0Cards = require("../data/season0");
 const season1Cards = require("../data/season1");
 
 const asCards = data =>
   Array.isArray(data) ? data : data.cards || [];
 
 const eventKey = value =>
-  String(value || "").trim().toLowerCase();
+  String(value ?? "").trim().toLowerCase();
 
 const escapeRegex = value =>
   value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

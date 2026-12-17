@@ -1,3 +1,4 @@
+const gxEmojis = require("../data/emojis");
 const {
   EmbedBuilder,
   ActionRowBuilder,
@@ -44,15 +45,16 @@ function formatNumber(num) {
 function tierEmoji(tier) {
   switch (tier.toLowerCase()) {
     case "common":
-      return "<:common:1504510702956839033>";
+      return gxEmojis.tiers.common;
     case "uncommon":
-      return "<:uncommon:1504510929210052698>";
+      return gxEmojis.tiers.uncommon;
     case "rare":
-      return "<:rare:1504510606718275764>";
+      return gxEmojis.tiers.rare;
     case "epic":
-      return "<:epic:1504510771214680175>";
+      return gxEmojis.tiers.epic;
+    case "mythical": return gxEmojis.tiers.mythical;
     case "legendary":
-      return "<:legendary:1504511435974377552>";
+      return gxEmojis.tiers.legendary;
     default:
       return "🎴";
   }
@@ -60,7 +62,7 @@ function tierEmoji(tier) {
 
 function rewardWithEmojis(text) {
   return text
-    .replace(/Coins/g, "<:grootcoin:1504742213110861834> Coins")
+    .replace(/Coins/g, (gxEmojis.currencies.coins + " Coins"))
     .replace(/Common/g, `${tierEmoji("common")} Common`)
     .replace(/Uncommon/g, `${tierEmoji("uncommon")} Uncommon`)
     .replace(/Rare/g, `${tierEmoji("rare")} Rare`)

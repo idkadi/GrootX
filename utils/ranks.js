@@ -1,13 +1,14 @@
+const gxEmojis = require("../data/emojis");
 // utils/ranks.js
 
 const RANK_EMOJIS = {
-  Rookie: "<:rookie:1515739693973770371>",
-  Silver: "<:silver:1515745357236273293>",
-  Gold: "<:gold:1515736449402802299>",
-  Platinum: "<:platinum:1515736668475490314>",
-  Diamond: "<:diamond:1515736699471265822>",
-  Master: "<:master:1515736775295893504>",
-  Elite: "<:elite:1515738270393438348>"
+  Rookie: gxEmojis.ranks.rookie,
+  Silver: gxEmojis.ranks.silver,
+  Gold: gxEmojis.ranks.gold,
+  Platinum: gxEmojis.ranks.platinum,
+  Diamond: gxEmojis.ranks.diamond,
+  Master: gxEmojis.ranks.master,
+  Elite: gxEmojis.ranks.elite
 };
 
 const ranks = [

@@ -1,3 +1,4 @@
+const gxEmojis = require("../data/emojis");
 const { EmbedBuilder, SlashCommandBuilder } = require("discord.js");
 const connectDB = require("../database");
 
@@ -27,18 +28,18 @@ async function execute(message) {
     ]);
 
     const coins = balance?.coins ?? 0;
-    const ultronChips = balance?.ultronChips ?? 0;
-    const candies = inventory?.items?.groot_candy ?? 0;
-    const canes = inventory?.items?.grootcane ?? 0;
+    const ultronChips = balance?.ultronChips ?? balance?.ultronchips ?? 0;
+    const itemCurrencies = Object.entries(gxEmojis.itemDefinitions)
+      .filter(([, def]) => def.currency)
+      .map(([key, def]) => `${def.emoji} ${def.name}: **${Number(inventory?.items?.[key] || 0).toLocaleString()}**`);
 
     const embed = new EmbedBuilder()
       .setColor(0xffd700)
       .setTitle(`${user.username}'s Balance`)
       .setDescription(
-        `<:grootcoin:1504742213110861834> Coins: **${coins.toLocaleString()}**\n` +
-        `<:chipslogo:1519287944421048320> Ultron Chips: **${ultronChips.toLocaleString()}**\n` +
-        `<:grootcandy:1555950722816675870> Groot Candy: **${candies.toLocaleString()}**\n` +
-        `<:grootcane:1576907932975628389> Grootcanes: **${canes.toLocaleString()}**`
+        `${gxEmojis.currencies.coins} Coins: **${coins.toLocaleString()}**\n` +
+        `${gxEmojis.currencies.ultronChips} Ultron Chips: **${ultronChips.toLocaleString()}**\n` +
+        itemCurrencies.join("\n")
       )
       .setFooter({ text: "GrootX Economy System" })
       .setTimestamp();

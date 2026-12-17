@@ -24,7 +24,8 @@ const COLORS = {
   uncommon: "#BFC7D5",
   rare: "#FFD700",
   epic: "#7A2CFF",
-  legendary: "#E53935"
+  legendary: "#E53935",
+      mythical: "#000000"
 };
 
 // ==========================================
@@ -35,6 +36,9 @@ async function renderInfo(
   card,
   selectedSeason = null
 ) {
+  // Accept the updated image field and preserve legacy rawImage compatibility.
+  const artwork = card.rawImage || card.image;
+
   /*
    * Priority:
    *
@@ -66,7 +70,7 @@ async function renderInfo(
   // RAW IMAGE + SEPARATE TIER FRAME
   // ========================================
 
-  if (season === 1) {
+  if (season === 1 || card.event || String(card.tier).trim().toLowerCase() === "mythical") {
     /*
      * IMPORTANT:
      *
@@ -90,13 +94,13 @@ async function renderInfo(
     return renderCard(
       {
         ...card,
-        season: 1
+        season
       },
 
       null,
 
       {
-        season: 1
+        season
       }
     );
   }
@@ -132,9 +136,9 @@ async function renderInfo(
   // S0 RAW IMAGE
   // ========================================
 
-  if (!card.rawImage) {
+  if (!artwork) {
     throw new Error(
-      `Season 0 card ${card.id} is missing rawImage.`
+      `Season 0 card ${card.id} is missing image artwork.`
     );
   }
 
@@ -143,7 +147,7 @@ async function renderInfo(
       __dirname,
       "..",
       "images",
-      card.rawImage
+      artwork
     );
 
   const rawImage =

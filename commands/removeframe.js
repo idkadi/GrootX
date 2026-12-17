@@ -41,7 +41,7 @@ module.exports = {
 
     const frameItem = await frameInventoryCol.findOne({
       userId,
-      appliedTo: ownedCard.code,
+      $or: [{ cardCode: ownedCard.code }, { appliedTo: ownedCard.code }],
       used: true
     });
 
@@ -68,6 +68,7 @@ module.exports = {
           },
           $unset: {
             appliedTo: "",
+            cardCode: "",
             usedAt: ""
           }
         }

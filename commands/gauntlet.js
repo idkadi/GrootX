@@ -1,3 +1,4 @@
+const gxEmojis = require("../data/emojis");
 const {
   EmbedBuilder
 } = require("discord.js");
@@ -11,22 +12,22 @@ function getItemEmoji(item) {
   switch (item) {
 
     case "space_stone":
-      return "<:space:1504749742683324506>";
+      return gxEmojis.stones.space;
 
     case "mind_stone":
-      return "<:mind:1504749347592605716>";
+      return gxEmojis.stones.mind;
 
     case "reality_stone":
-      return "<:reality:1504749391645376542>";
+      return gxEmojis.stones.reality;
 
     case "power_stone":
-      return "<:power:1504749435177930857>";
+      return gxEmojis.stones.power;
 
     case "time_stone":
-      return "<:time:1504749635829239839>";
+      return gxEmojis.stones.time;
 
     case "soul_stone":
-      return "<:soul:1504749686911799296>";
+      return gxEmojis.stones.soul;
 
     default:
       return "💎";
@@ -174,7 +175,7 @@ module.exports = {
 
           {
             name:
-              "<:guantlet:1504854241360085066> Gauntlets",
+              (gxEmojis.items.gauntlet + " Gauntlets"),
 
             value:
               `${gauntlets}`,

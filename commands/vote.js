@@ -1,3 +1,4 @@
+const gxEmojis = require("../data/emojis");
 const {
   EmbedBuilder,
   ButtonBuilder,
@@ -36,11 +37,11 @@ module.exports = {
       .setTitle("🗳️ Vote for GrootX")
       .setDescription(
         "Vote for GrootX on Top.gg and receive:\n\n" +
-        "<:grootcoin:1504742213110861834> **700 Coins**\n" +
-        "<:chipslogo:1519287944421048320> **1 Ultron Chip**\n" +
+        (gxEmojis.currencies.coins + " **700 Coins**\n") +
+        (gxEmojis.currencies.ultronChips + " **1 Ultron Chip**\n") +
         (
           winterActive
-            ? "<:grootcane:1576907932975628389> **400 Grootcanes**\n"
+            ? (gxEmojis.currencies.grootcane + " **400 Grootcanes**\n")
             : ""
         ) +
         "\nRewards are given after your vote is verified."

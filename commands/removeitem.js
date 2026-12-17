@@ -1,75 +1,34 @@
+const { SlashCommandBuilder } = require("discord.js");
 const connectDB = require("../database");
-
-function formatItemName(item) {
-  return item
-    .split("_")
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-}
-
-module.exports = {
-  name: "removeitem",
-  aliases: ["ri"],
-
-  async execute(message, args) {
-    const item = args[0]?.toLowerCase();
-
-    if (!item) {
-      return message.reply(
-        "❌ Use: `!removeitem <item>`\n" +
-        "Example: `!removeitem power_shard`"
-      );
-    }
-
+const emojis = require("../data/emojis");
+const closed = ["processing", "completing", "completed", "cancelled", "expired"];
+async function execute(source, args = []) {
+  const slash = source.isChatInputCommand?.() === true;
+  const userId = (slash ? source.user : source.author).id;
+  if (slash && !source.deferred && !source.replied) await source.deferReply();
+  const reply = value => {
+    const payload = { content: value, allowedMentions: { parse: [], repliedUser: false } };
+    return slash ? source.editReply(payload) : source.reply(payload);
+  };
+  try {
+    const input = slash ? source.options.getString("item", true) : args.join(" ");
+    if (!input.trim()) return reply("❌ Use: !removeitem <item>, for example !removeitem canes");
     const db = await connectDB();
-
-    const tradesCol = db.collection("trades");
-
-    const userId = message.author.id;
-
-    const trade = await tradesCol.findOne({
-      users: userId
+    const trade = await db.collection("trades").findOne({ users: userId, status: { $nin: closed } });
+    if (!trade || !Array.isArray(trade.users) || trade.users.length !== 2 || !trade.offers?.[userId]) return reply("❌ You are not in an editable active trade.");
+    const items = trade.offers[userId].items || {};
+    const item = emojis.resolveItem(input, Object.keys(items));
+    if (!/^[a-z][a-z0-9_]{0,99}$/.test(item) || ["__proto__", "prototype", "constructor"].includes(item) || !Object.hasOwn(items, item)) return reply("❌ That item is not in your trade offer.");
+    const result = await db.collection("trades").updateOne({ _id: trade._id, users: userId, status: { $nin: closed }, revision: trade.revision ?? { $exists: false } }, {
+      $unset: { [`offers.${userId}.items.${item}`]: "" },
+      $set: Object.fromEntries(trade.users.map(id => [`confirmed.${id}`, false])),
+      $inc: { revision: 1 }
     });
-
-    if (!trade) {
-      return message.reply(
-        "❌ You are not in an active trade."
-      );
-    }
-
-    if (
-      !trade.offers[userId].items ||
-      !trade.offers[userId].items[item]
-    ) {
-      return message.reply(
-        "❌ That item is not in your trade offer."
-      );
-    }
-
-    delete trade.offers[userId].items[item];
-
-    trade.confirmed[userId] = false;
-
-    const otherUser = trade.users.find(
-      id => id !== userId
-    );
-
-    trade.confirmed[otherUser] = false;
-
-    await tradesCol.updateOne(
-      {
-        _id: trade._id
-      },
-      {
-        $set: {
-          offers: trade.offers,
-          confirmed: trade.confirmed
-        }
-      }
-    );
-
-    return message.reply(
-      `✅ Removed **${formatItemName(item)}** from your trade offer.`
-    );
-  }
-};
+    if (!result.modifiedCount) return reply("❌ Your trade changed. Check the offer and retry.");
+    return reply(`✅ Removed ${emojis.itemEmoji(item)} **${emojis.itemName(item)}** from your offer. Both confirmations were reset.`);
+  } catch (error) { console.error("[REMOVEITEM]", error); return reply("❌ Could not remove the item. Check the offer before retrying.").catch(()=>{}); }
+}
+module.exports = { name: "removeitem", aliases: ["ri"], data: new SlashCommandBuilder()
+  .setName("removeitem").setDescription("Remove an inventory item from your trade offer.")
+  .addStringOption(o => o.setName("item").setDescription("Item name or alias, for example canes").setRequired(true)),
+  execute, executeSlash: execute, slashExecute: execute };

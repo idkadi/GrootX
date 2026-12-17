@@ -1,3 +1,4 @@
+const gxEmojis = require("../data/emojis");
 const fs = require("fs");
 const path = require("path");
 
@@ -11,20 +12,21 @@ const {
 } = require("discord.js");
 
 const connectDB = require("../database");
-const cards0 = require("../data/cards");
+const cards0 = require("../data/season0");
 const cards1 = require("../data/season1");
 
 const SEASON_EMOJIS = {
-  0: "<:Season0:1555956910560256082>",
-  1: "<:Season1:1555956879576793130>"
+  0: gxEmojis.seasons[0],
+  1: gxEmojis.seasons[1]
 };
 
 const TIERS = {
-  legendary: "<:legendary:1504511435974377552>",
-  epic: "<:epic:1504510771214680175>",
-  rare: "<:rare:1504510606718275764>",
-  uncommon: "<:uncommon:1504510929210052698>",
-  common: "<:common:1504510702956839033>"
+  mythical: gxEmojis.tiers.mythical,
+  legendary: gxEmojis.tiers.legendary,
+  epic: gxEmojis.tiers.epic,
+  rare: gxEmojis.tiers.rare,
+  uncommon: gxEmojis.tiers.uncommon,
+  common: gxEmojis.tiers.common
 };
 
 const clean = value =>
@@ -450,9 +452,9 @@ async function execute(target, args = []) {
           {
             name: "💰 Wallet",
             value:
-              "<:grootcoin:1504742213110861834> " +
+              (gxEmojis.currencies.coins + " ") +
               `**${fmt(balance?.coins)}** coins\n` +
-              "<:chipslogo:1519287944421048320> " +
+              (gxEmojis.currencies.ultronChips + " ") +
               `**${fmt(chips)}** chips`,
             inline: true
           },

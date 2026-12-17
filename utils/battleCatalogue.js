@@ -1,6 +1,6 @@
 const fs = require("fs");
 const path = require("path");
-const cards0 = require("../data/cards");
+const cards0 = require("../data/season0");
 const cards1 = require("../data/season1");
 
 const clean = value =>

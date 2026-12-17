@@ -9,7 +9,7 @@ const {
 const fs = require("fs");
 const path = require("path");
 
-const cards = require("../data/cards");
+const cards = require("../data/season0");
 const locations = require("../data/locations");
 const activeBattles = require("../data/activeBattles");
 

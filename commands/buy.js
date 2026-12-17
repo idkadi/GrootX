@@ -1,3 +1,4 @@
+const gxEmojis = require("../data/emojis");
 const {
   EmbedBuilder,
   SlashCommandBuilder
@@ -37,24 +38,13 @@ const storeItems = {
 };
 
 const currencies = {
-  coins: "<:grootcoin:1504742213110861834> Coins",
-  chips: "<:chipslogo:1519287944421048320> Ultron Chips",
-  grootcane: "<:grootcane:1576907932975628389> Grootcanes"
+  coins: (gxEmojis.currencies.coins + " Coins"),
+  chips: (gxEmojis.currencies.ultronChips + " Ultron Chips"),
+  grootcane: (gxEmojis.currencies.grootcane + " Grootcanes")
 };
 
-const itemName = item =>
-  item === "winter_pack"
-    ? "Winter Card Pack"
-    : item
-        .split("_")
-        .map(word => word[0].toUpperCase() + word.slice(1))
-        .join(" ");
-
-const normalizeItem = value =>
-  String(value || "")
-    .trim()
-    .toLowerCase()
-    .replace(/[\s-]+/g, "_");
+const itemName = item => gxEmojis.itemName(item);
+const normalizeItem = value => gxEmojis.resolveItem(value);
 
 function parsePurchase(args = []) {
   const words = [...args];

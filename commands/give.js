@@ -7,7 +7,7 @@ const {
   SlashCommandBuilder
 } = require('discord.js');
 
-const cards = require('../data/cards');
+const cards = require('../data/season0');
 const season1 = require('../data/season1');
 const connectDB = require('../database');
 const renderCard = require('../utils/renderCard');

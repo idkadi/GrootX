@@ -1,3 +1,4 @@
+const gxEmojis = require("../data/emojis");
 const {
   EmbedBuilder,
   SlashCommandBuilder
@@ -7,9 +8,9 @@ const { randomInt } = require("node:crypto");
 const connectDB = require("../database");
 
 const rewardText =
-  "<:chipslogo:1519287944421048320> **3 Ultron Chips**\n" +
-  "<:grootcoin:1504742213110861834> **500 Coins**\n" +
-  "<:grootcane:1576907932975628389> **300 Grootcanes**";
+  (gxEmojis.currencies.ultronChips + " **3 Ultron Chips**\n") +
+  (gxEmojis.currencies.coins + " **500 Coins**\n") +
+  (gxEmojis.currencies.grootcane + " **300 Grootcanes**");
 
 // Database indexes enforce one record per user and unique codes.
 async function ensureIndexes(db) {

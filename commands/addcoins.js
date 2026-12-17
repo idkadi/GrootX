@@ -1,3 +1,4 @@
+const gxEmojis = require("../data/emojis");
 const {
   EmbedBuilder,
   SlashCommandBuilder
@@ -5,7 +6,7 @@ const {
 
 const connectDB = require('../database');
 
-const COIN = '<:grootcoin:1504742213110861834>';
+const COIN = gxEmojis.currencies.coins;
 
 async function execute(source, args = []) {
   const slash =

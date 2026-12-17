@@ -1,4 +1,5 @@
-const cards0 = require("../data/cards");
+const gxEmojis = require("../data/emojis");
+const cards0 = require("../data/season0");
 const cards1 = require("../data/season1");
 
 const {
@@ -21,8 +22,8 @@ const CODE_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789";
 const CODE_ATTEMPTS = 25;
 
 const SEASONS = [
-  "<:Season0:1555956910560256082>",
-  "<:Season1:1555956879576793130>"
+  gxEmojis.seasons[0],
+  gxEmojis.seasons[1]
 ];
 
 function generateCode() {
@@ -181,6 +182,7 @@ module.exports = {
       }
 
       const card = matches[0];
+      if (String(card.tier).toLowerCase() === "mythical") return await reply("❌ Mythical cards cannot be distributed through drops.");
       const cardName = String(card.name).slice(0, 150);
       const event = card.event || null;
 

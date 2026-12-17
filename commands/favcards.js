@@ -1,4 +1,5 @@
-const season0Cards = require("../data/cards");
+const gxEmojis = require("../data/emojis");
+const season0Cards = require("../data/season0");
 const season1Cards = require("../data/season1");
 
 const {
@@ -12,20 +13,21 @@ const {
 const connectDB = require("../database");
 
 const SEASONS = [
-  "<:Season0:1555956910560256082>",
-  "<:Season1:1555956879576793130>"
+  gxEmojis.seasons[0],
+  gxEmojis.seasons[1]
 ];
 
 const rarityEmojis = {
-  common: "<:common:1504510702956839033>",
-  uncommon: "<:uncommon:1504510929210052698>",
-  rare: "<:rare:1504510606718275764>",
-  epic: "<:epic:1504510771214680175>",
-  legendary: "<:legendary:1504511435974377552>"
+  common: gxEmojis.tiers.common,
+  uncommon: gxEmojis.tiers.uncommon,
+  rare: gxEmojis.tiers.rare,
+  epic: gxEmojis.tiers.epic,
+  legendary: gxEmojis.tiers.legendary,
+  mythical: gxEmojis.tiers.mythical
 };
 
 const clean = value =>
-  String(value || "").trim().toLowerCase();
+  String(value ?? "").trim().toLowerCase();
 
 const clip = (value, size) =>
   String(value ?? "Unknown").slice(0, size);

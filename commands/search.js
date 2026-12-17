@@ -1,4 +1,5 @@
-const season0 = require('../data/cards');
+const gxEmojis = require("../data/emojis");
+const season0 = require('../data/season0');
 const season1 = require('../data/season1');
 
 const {
@@ -12,11 +13,12 @@ const {
 const connectDB = require('../database');
 
 const rarityEmojis = {
-  common: '<:common:1504510702956839033>',
-  uncommon: '<:uncommon:1504510929210052698>',
-  rare: '<:rare:1504510606718275764>',
-  epic: '<:epic:1504510771214680175>',
-  legendary: '<:legendary:1504511435974377552>'
+  common: gxEmojis.tiers.common,
+  uncommon: gxEmojis.tiers.uncommon,
+  rare: gxEmojis.tiers.rare,
+  epic: gxEmojis.tiers.epic,
+  legendary: gxEmojis.tiers.legendary,
+  mythical: gxEmojis.tiers.mythical
 };
 
 const CARDS_PER_PAGE = 10;
@@ -51,7 +53,7 @@ function eventName(value) {
     return 'Halloween 26';
   }
 
-  return String(value || '');
+  return String(value ?? '');
 }
 
 const catalogs = new Map([
@@ -248,7 +250,7 @@ async function run(
             ? eventName(event)
             : card.show || card.appearance || 'Unknown series';
 
-          const tier = compact(event) === 'winter2026'
+          const tier = normalize(card.tier) === 'mythical' ? gxEmojis.tiers.mythical : compact(event) === 'winter2026'
             ? '❄️'
             : compact(event) === 'halloween2026'
               ? '🎃'

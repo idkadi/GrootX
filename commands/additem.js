@@ -1,3 +1,4 @@
+const gxEmojis = require("../data/emojis");
 const {
   EmbedBuilder,
   SlashCommandBuilder
@@ -5,30 +6,7 @@ const {
 
 const connectDB = require('../database');
 
-const ALIASES = {
-  candy: 'groot_candy',
-  candies: 'groot_candy',
-  groot_candies: 'groot_candy',
-
-  halloween: 'halloween_pack',
-  halloween_26: 'halloween_pack',
-  halloween_26_pack: 'halloween_pack',
-  halloween_pack_26: 'halloween_pack'
-};
-
-const EMOJIS = {
-  groot_candy: '<:grootcandy:1555950722816675870>',
-  halloween_pack: '<:halloweenpack:1555956375979425963>'
-};
-
-function formatName(item) {
-  return item
-    .split('_')
-    .map(word =>
-      word.charAt(0).toUpperCase() + word.slice(1)
-    )
-    .join(' ');
-}
+const formatName = item => gxEmojis.itemName(item);
 
 async function execute(source, args = []) {
   const slash =
@@ -83,14 +61,7 @@ async function execute(source, args = []) {
       );
     }
 
-    const normalized = String(rawItem)
-      .trim()
-      .toLowerCase()
-      .replace(/[\s-]+/g, '_');
-
-    const item = Object.hasOwn(ALIASES, normalized)
-      ? ALIASES[normalized]
-      : normalized;
+    let item = gxEmojis.resolveItem(rawItem);
 
     if (
       !/^[a-z][a-z0-9_]{0,99}$/.test(item) ||
@@ -137,6 +108,7 @@ async function execute(source, args = []) {
     const offeredItems = trade.offers[userId].items || {};
 
     if (amount === 0) {
+      item = gxEmojis.resolveItem(rawItem, Object.keys(offeredItems));
       if (!Object.hasOwn(offeredItems, item)) {
         return await reply(
           'ℹ️ This item is not in your offer.'
@@ -148,6 +120,7 @@ async function execute(source, args = []) {
         .findOne({ userId });
 
       const items = inventory?.items || {};
+      item = gxEmojis.resolveItem(rawItem, Object.keys(items));
 
       // Supports every numeric inventory stack, including future items.
       if (!Object.hasOwn(items, item)) {
@@ -219,9 +192,9 @@ async function execute(source, args = []) {
     }
 
     const description = amount === 0
-      ? `${EMOJIS[item] || '📦'} **${formatName(item)}**\n` +
+      ? `${gxEmojis.itemEmoji(item)} **${formatName(item)}**\n` +
         'Removed from your offer.'
-      : `${EMOJIS[item] || '📦'} **${formatName(item)}** ` +
+      : `${gxEmojis.itemEmoji(item)} **${formatName(item)}** ` +
         `× **${amount}**\n` +
         'This is your total offered quantity for this item.';
 

@@ -1,10 +1,11 @@
+const gxEmojis = require("../data/emojis");
 const cards = require("../data/season1");
 
 const SEASON = 1;
 const activeDroppers = new Set();
 const activeClaimers = globalThis[Symbol.for("grootx.claimLocks")] ??= new Set();
 const WINTER_EVENT = "winter2026";
-const GROOTCANE_EMOJI = "<:grootcane:1576907932975628389>";
+const GROOTCANE_EMOJI = gxEmojis.currencies.grootcane;
 
 const WINTER_START = Date.parse("2026-12-01T00:00:00+05:30");
 const WINTER_END = Date.parse("2027-01-01T00:00:00+05:30");
@@ -29,25 +30,10 @@ function isWinterActive(now = Date.now()) {
 
 function rollGrootcaneReward(random = Math.random, now = Date.now()) {
   if (!isWinterActive(now) || random() >= 0.10) return 0;
-  return 30 + Math.floor(random() * 221);
+  return 30 + Math.floor(random() * 70);
 }
 
-function getTierEmoji(tier) {
-  switch (String(tier || "").toLowerCase()) {
-    case "common":
-      return "<:common:1504510702956839033>";
-    case "uncommon":
-      return "<:uncommon:1504510929210052698>";
-    case "rare":
-      return "<:rare:1504510606718275764>";
-    case "epic":
-      return "<:epic:1504510771214680175>";
-    case "legendary":
-      return "<:legendary:1504511435974377552>";
-    default:
-      return "❓";
-  }
-}
+function getTierEmoji(tier) { return require("../data/emojis").tiers[String(tier || "").toLowerCase()] || "🎴"; }
 
 function getCardEmoji(card) {
   return isWinterCard(card) ? "❄️" : getTierEmoji(card.tier);
@@ -59,10 +45,9 @@ function getRandomTier(now = Date.now()) {
   const winterAvailable =
     isWinterActive(now) && cards.some(isWinterCard);
 
-  // Common 57.5%, Uncommon 27.5%, Rare 10%,
-  // Epic 2.2%, Legendary 0.3%, Winter 2.5%.
-  // Winter cards receive 1%; outside the event, Common returns to 60%.
-  const common = winterAvailable ? 59 : 60;
+  // During Winter: Common 59.5%, Uncommon 27.5%, Rare 10%,
+  // Epic 2.2%, Legendary 0.3%, Winter 0.5%. Outside Winter: Common 60%.
+  const common = winterAvailable ? 59.5 : 60;
 
   if (chance < common) return "common";
   if (chance < common + 27.5) return "uncommon";
@@ -128,12 +113,12 @@ function pickWithoutRecent(
   const isSameCard = (a, b) => Number(a.id) === Number(b.id);
 
   // Event cards never enter ordinary tier pools.
-  const regularCards = cards.filter(card => !card.event);
+  const regularCards = cards.filter(card => !card.event && String(card.tier).toLowerCase() !== "mythical");
 
   const pool = rarity === "winter"
     ? (
         isWinterActive(now)
-          ? cards.filter(isWinterCard)
+          ? cards.filter(card => isWinterCard(card) && String(card.tier).toLowerCase() !== "mythical")
           : []
       )
     : regularCards.filter(
@@ -477,7 +462,7 @@ module.exports = {
         renderedCards.map(card => ({
           id: card.id,
           name: card.name,
-          rawImage: card.rawImage,
+          image: (card.rawImage || card.image),
           tier: card.tier,
           season: card.season
         }))

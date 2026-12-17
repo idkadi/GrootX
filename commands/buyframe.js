@@ -1,3 +1,4 @@
+const gxEmojis = require("../data/emojis");
 const fs = require("fs");
 const path = require("path");
 const { randomInt } = require("crypto");
@@ -18,8 +19,8 @@ const money = value =>
   Number(value || 0).toLocaleString();
 
 const emojis = {
-  coins: "<:grootcoin:1504742213110861834>",
-  chips: "<:chipslogo:1519287944421048320>"
+  coins: gxEmojis.currencies.coins,
+  chips: gxEmojis.currencies.ultronChips
 };
 
 async function uniqueCode(collection) {
