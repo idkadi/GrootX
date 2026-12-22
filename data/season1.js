@@ -10321,7 +10321,7 @@ module.exports = [
     "event": null,
     "appearance": "Hawkeye",
     "frameable": true,
-    "image": "raw/hawkeyehawk.png"
+    "image": "raw/hawkeyehwk.png"
   },
 
   {
