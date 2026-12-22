@@ -149,6 +149,30 @@ module.exports = [
     name: "Dr. Strange",
     file: "drstrangebg.jpeg"
   },
+
+      {
+    id: 26,
+    name: "Black Widow",
+    file: "blackwidowbg.jpeg"
+  },
+
+    {
+    id: 27,
+    name: "Spider-man: Brand New Day",
+    file: "brandnewday.jpg"
+  },
+
+    {
+    id: 28,
+    name: "Doom",
+    file: "doomsdaybg.jpg"
+  },
+
+    {
+    id: 29,
+    name: "X-Men: Last Stand",
+    file: "xmenlaststandbg.jpg"
+  },
   
   
   

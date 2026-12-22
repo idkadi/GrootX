@@ -64,6 +64,20 @@ async function renderCard(
 ) {
   // New databases store raw artwork in image. Legacy databases may still have
   // both a pre-rendered image and rawImage, so keep rawImage compatibility.
+  // Complete cards already contain their frame and all printed text.
+  // Preserve the entire image at its native dimensions, including transparency.
+  // Ownership frames, serials and catalogue labels must not be drawn over it.
+  if (card.preRendered === true) {
+    const completeArtwork = card.image || card.rawImage;
+    if (!completeArtwork) {
+      throw new Error(`Pre-rendered card ${card.id} is missing image artwork.`);
+    }
+    const image = await cachedAsset(path.join(__dirname, "..", "images", completeArtwork));
+    const canvas = createCanvas(image.width, image.height);
+    canvas.getContext("2d").drawImage(image, 0, 0);
+    return returnCanvas ? canvas : encodePNG(canvas);
+  }
+
   const artwork = card.rawImage || card.image;
   const tierKey = String(card.tier || "common").trim().toLowerCase();
   const ownedEvent = String(ownedCard?.event || card.event || "").trim();
@@ -427,6 +441,28 @@ async function renderCard(
     while (shortened && ctx.measureText(shortened + "…").width > width) shortened = shortened.slice(0, -1);
     return { lines: [shortened + "…"], size: minSize, lineHeight: minSize * 1.22 };
   }
+  // Optional independent boxes keep the name in a frame plaque, with the
+  // movie and serial below. Existing single-panel layouts keep their behaviour.
+  if (layout.nameBox && layout.detailBox && layout.serialBox) {
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (const [text, box] of [[name, layout.nameBox], [detailText, layout.detailBox], [`#${serial ?? "?"}`, layout.serialBox]]) {
+      if (!text) continue;
+      const block = fitLines(text, box.size ?? 36, box.minSize ?? 18,
+        box.maxLines ?? 1, box.width, box.bottom - box.top);
+      ctx.font = `700 ${block.size}px Oswald`;
+      ctx.fillStyle = box.color || layout.color;
+      ctx.shadowBlur = box.shadowBlur ?? 0;
+      ctx.shadowColor = box.shadowColor || "transparent";
+      const startY = box.top + ((box.bottom - box.top) - block.lines.length * block.lineHeight) / 2;
+      block.lines.forEach((line, i) => ctx.fillText(line, box.x + box.width / 2,
+        startY + (i + 0.5) * block.lineHeight, box.width));
+    }
+    ctx.restore();
+    return returnCanvas ? canvas : encodePNG(canvas);
+  }
+
   ctx.save();
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -471,7 +507,7 @@ async function renderCard(
 
 // Existing callers still receive PNG buffers. Battle callers skip PNG round trips.
 renderCard.thumbnail = function(card, serial, ownedCard, width, height) {
-  const printed = [card.id, card.rawImage, card.image, card.frameable, card.name, card.appearance, card.show,
+  const printed = [card.id, card.preRendered, card.rawImage, card.image, card.frameable, card.name, card.appearance, card.show,
     card.movie, card.tier, card.season, card.event, card.series, card.frameId];
   const ownership = ownedCard == null ? null : [ownedCard.season,
     ownedCard.cardSeason, ownedCard.frameId, ownedCard.event];

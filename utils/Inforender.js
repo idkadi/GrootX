@@ -71,6 +71,11 @@ async function renderInfo(
   // RAW IMAGE + SEPARATE TIER FRAME
   // ========================================
 
+  // Complete artwork uses the same passthrough path in every season.
+  if (card.preRendered === true) {
+    return renderCard({ ...card, season }, null, { season });
+  }
+
   if (season === 1 || card.event || String(card.tier).trim().toLowerCase() === "mythical") {
     /*
      * IMPORTANT:

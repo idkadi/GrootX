@@ -79,16 +79,9 @@ module.exports = [
     price: 10000,
     text: { x: 527, y: 1160, size: 115, color: "#ffffff", glow: "#9b4dff", stroke: "#2b003f", strokeWidth: 10 }
   },
+  
   {
     id: 11,
-    name: "Pink Mythical",
-    image: "images/frames/pinkmythical.png",
-    currency: "coins",
-    price: 10000,
-    text: { x: 527, y: 1160, size: 115, color: "#ffffff", glow: "#ff9adf", stroke: "#73204f", strokeWidth: 10 }
-  },
-  {
-    id: 12,
     name: "Punisher Frame",
     image: "images/frames/punisherframe.png",
     currency: "coins",
@@ -96,7 +89,7 @@ module.exports = [
     text: { x: 527, y: 1160, size: 115, color: "#ffffff", glow: "#ffffff", stroke: "#000000", strokeWidth: 10 }
   },
   {
-    id: 13,
+    id: 12,
     name: "Purple Mythical",
     image: "images/frames/purplemythical.png",
     currency: "coins",
@@ -104,7 +97,7 @@ module.exports = [
     text: { x: 527, y: 1160, size: 115, color: "#ffffff", glow: "#a855ff", stroke: "#2d0052", strokeWidth: 10 }
   },
   {
-    id: 14,
+    id: 13,
     name: "Purple Future",
     image: "images/frames/purplefuture.png",
     currency: "coins",
@@ -112,7 +105,7 @@ module.exports = [
     text: { x: 527, y: 1160, size: 115, color: "#ffffff", glow: "#a855ff", stroke: "#2d0052", strokeWidth: 10 }
   },
   {
-    id: 15,
+    id: 14,
     name: "Red Mythical",
     image: "images/frames/redmythical.png",
     currency: "coins",
@@ -120,7 +113,7 @@ module.exports = [
     text: { x: 527, y: 1160, size: 115, color: "#ffffff", glow: "#ff2222", stroke: "#570000", strokeWidth: 10 }
   },
   {
-    id: 16,
+    id: 15,
     name: "Thor Frame",
     image: "images/frames/thorframe.png",
     currency: "coins",
@@ -128,7 +121,7 @@ module.exports = [
     text: { x: 527, y: 1160, size: 115, color: "#ffffff", glow: "#5ecbff", stroke: "#003b66", strokeWidth: 10 }
   },
   {
-    id: 17,
+    id: 16,
     name: "Wanda",
     image: "images/frames/wanda.png",
     currency: "coins",
@@ -136,11 +129,37 @@ module.exports = [
     text: { x: 527, y: 1160, size: 115, color: "#ffffff", glow: "#ff003c", stroke: "#4d000f", strokeWidth: 10 }
   },
   {
-    id: 18,
+    id: 17,
     name: "Web Warrior",
     image: "images/frames/webwarrior.png",
     currency: "coins",
     price: 10000,
     text: { x: 527, y: 1160, size: 115, color: "#ffffff", glow: "#ff0000", stroke: "#001a66", strokeWidth: 10 }
+  },
+
+  {
+  id: 18,
+  name: "Wolverine",
+  image: "images/frames/wolverine.png",
+  currency: "coins",
+  price: 12000,
+  textLayout: {
+    nameBox: { x: 260, width: 530, top: 1108, bottom: 1218, size: 64, minSize: 24, maxLines: 2, color: "#000000" },
+    detailBox: { x: 170, width: 714, top: 1252, bottom: 1292, size: 30, minSize: 18, color: "#FFFFFF" },
+    serialBox: { x: 170, width: 714, top: 1300, bottom: 1340, size: 28, minSize: 18, color: "#FFFFFF" }
   }
+},
+{
+  id: 19,
+  name: "Fantastic Four",
+  image: "images/frames/fantastic4.png",
+  currency: "coins",
+  price: 12000,
+  textLayout: {
+    nameBox: { x: 190, width: 670, top: 1108, bottom: 1218, size: 64, minSize: 24, maxLines: 2, color: "#000000" },
+    detailBox: { x: 170, width: 714, top: 1252, bottom: 1292, size: 30, minSize: 18, color: "#FFFFFF" },
+    serialBox: { x: 170, width: 714, top: 1300, bottom: 1340, size: 28, minSize: 18, color: "#FFFFFF" }
+  }
+},
+
 ];

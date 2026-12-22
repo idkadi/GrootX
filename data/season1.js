@@ -10489,6 +10489,97 @@ module.exports = [
     "image": "raw/cooperbarton.png"
   },
 
+  {
+  id: 992, 
+  name: "Thor",
+  aka: [],
+  tier: "mythical",
+  event: null,
+  appearance: "The X",
+  frameable: false,
+  image: "raw/limited/thor.png",
+  preRendered: true,
+  acquisition: "giveaway"
+},
+
+{
+  id: 993, 
+  name: "Loki",
+  aka: [],
+  tier: "mythical",
+  event: null,
+  appearance: "The X",
+  frameable: false,
+  image: "raw/limited/loki.png",
+  preRendered: true,
+  acquisition: "giveaway"
+},
+
+{
+  id: 994, 
+  name: "Iron Man",
+  aka: [],
+  tier: "mythical",
+  event: null,
+  appearance: "The X",
+  frameable: false,
+  image: "raw/limited/ironman.png",
+  preRendered: true,
+  acquisition: "giveaway"
+},
+
+{
+  id: 995, 
+  name: "Spider-Man",
+  aka: [],
+  tier: "mythical",
+  event: null,
+  appearance: "The X",
+  frameable: false,
+  image: "raw/limited/spiderman.png",
+  preRendered: true,
+  acquisition: "giveaway"
+},
+
+{
+  id: 996, 
+  name: "Wolverine",
+  aka: [],
+  tier: "mythical",
+  event: null,
+  appearance: "The X",
+  frameable: false,
+  image: "raw/limited/wolverine.png",
+  preRendered: true,
+  acquisition: "giveaway"
+},
+
+{
+  id: 997, 
+  name: "Hulk",
+  aka: [],
+  tier: "mythical",
+  event: null,
+  appearance: "The X",
+  frameable: false,
+  image: "raw/limited/hulk.png",
+  preRendered: true,
+  acquisition: "giveaway"
+},
+
+{
+  id: 998, 
+  name: "Captain America",
+  aka: [],
+  tier: "mythical",
+  event: null,
+  appearance: "The X",
+  frameable: false,
+  image: "raw/limited/captain.png",
+  preRendered: true,
+  acquisition: "giveaway"
+}
+
 
 
 

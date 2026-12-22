@@ -17,161 +17,161 @@ const backgrounds = [
   {
     id: 1,
     name: "Spider-man",
-    price: 5000,
+    price: 15000,
     file: "spidermanbg.jpeg"
   },
 
   {
     id: 2,
     name: "Loki",
-    price: 5000,
+    price: 15000,
     file: "lokibg.jpeg"
   },
 
   {
     id: 3,
     name: "Punisher",
-    price: 5000,
+    price: 8000,
     file: "punisherbg.jpeg"
   },
 
   {
     id: 4,
     name: "Fantastic Four",
-    price: 5000,
+    price: 8000,
     file: "fantastic4bg.jpeg"
   },
 
   {
     id: 5,
     name: "Daredevil",
-    price: 5000,
+    price: 8000,
     file: "daredevilbg.jpeg"
   },
 
    {
     id: 6,
     name: "Deadpool",
-    price: 5000,
+    price: 7000,
     file: "deadpoolbg.jpeg"
   },
 
   {
     id: 7,
     name: "Iron Man",
-    price: 5000,
+    price: 7500,
     file: "ironmanbg.jpeg"
   },
 
   {
     id: 8,
     name: "Civil War",
-    price: 5000,
+    price: 15000,
     file: "civilwarbg.jpeg"
   },
 
   {
     id: 9,
     name: "MoonKnight",
-    price: 5000,
+    price: 10000,
     file: "moonknightbg.jpeg"
   },
 
   {
     id: 10,
     name: "The Amazing Spider-man",
-    price: 5000,
+    price: 10000,
     file: "tasmbg.jpeg"
   },
 
    {
     id: 11,
     name: "Venom",
-    price: 5000,
+    price: 10000,
     file: "venombg.jpeg"
   },
 
     {
     id: 12,
     name: "Thor : Love and Thunder",
-    price: 5000,
+    price: 8000,
     file: "loveandthunderbg.jpeg"
   },
 
    {
     id: 13,
     name: "Ms. Marvel",
-    price: 3000,
+    price: 4000,
     file: "msmarvelbg.jpeg"
   },
 
    {
     id: 14,
     name: "She Hulk",
-    price: 3000,
+    price: 4000,
     file: "shehulkbg.jpeg"
   },
 
     {
     id: 15,
     name: "Dr. Strange : Multiverse of Madness",
-    price: 5000,
+    price: 10000,
     file: "multiversebg.jpeg"
   },
 
     {
     id: 16,
     name: "Avengers : Endgame",
-    price: 8000,
+    price: 20000,
     file: "endgamebg.jpeg"
   },
 
    {
     id: 17,
     name: "Venom Last Dance",
-     price: 5000,
+     price: 10000,
     file: "lastdancebg.jpeg"
   },
 
    {
     id: 18,
     name: "Miguel O'Hara",
-     price: 5000,
+     price: 7000,
     file: "2099bg.jpeg"
   },
 
     {
     id: 19,
     name: "Guardians of Galaxy",
-     price: 5000,
+     price: 10000,
     file: "gotgbg.jpeg"
   },
 
    {
     id: 20,
     name: "Spider-Verse",
-     price: 5000,
+     price: 15000,
     file: "spiderversebg.jpeg"
   },
 
    {
     id: 21,
     name: "Thunderbolts",
-     price: 5000,
+     price: 10000,
     file: "thunderboltsbg.jpeg"
   },
 
    {
     id: 22,
     name: "Marvel Pets",
-     price: 2500,
+     price: 7500,
     file: "petsbg.jpeg"
   },
 
    {
     id: 23,
     name: "Captain America",
-     price: 5000,
+     price: 10000,
     file: "captainamericabg.jpeg",
      
   },
@@ -179,7 +179,7 @@ const backgrounds = [
     {
     id: 24,
     name: "Homecoming",
-     price: 5000,
+     price: 10000,
     file: "homecomingbg.jpeg",
 
     
@@ -189,10 +189,38 @@ const backgrounds = [
    {
     id: 25,
     name: "Dr. Strange",
-      price: 5000,
+      price: 10000,
     file: "drstrangebg.jpeg"
   },
   
+    {
+    id: 26,
+    name: "Black Widow",
+    price: 10000,
+    file: "blackwidowbg.jpeg"
+  },
+
+    {
+    id: 27,
+    name: "Spider-man: Brand New Day",
+    price: 15000,
+    file: "brandnewday.jpg"
+  },
+
+    {
+    id: 28,
+    name: "Doom",
+    price: 25000,
+    file: "doomsdaybg.jpg"
+  },
+
+    {
+    id: 29,
+    name: "X-Men: Last Stand",
+    price: 12000,
+    file: "xmenlaststandbg.jpg"
+  },
+
   
 
   
