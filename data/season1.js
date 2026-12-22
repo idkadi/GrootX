@@ -10311,5 +10311,193 @@ module.exports = [
     "appearance": "Winter 2026",
     "frameable": false,
     "image": "raw/winter/spiderboy26.png"
-  }
+  },
+
+  {
+    "id": 976,
+    "name": "Hawkeye",
+    "aka": ["Clint Barton"],
+    "tier": "legendary",
+    "event": null,
+    "appearance": "Hawkeye",
+    "frameable": true,
+    "image": "raw/hawkeyehawk.png"
+  },
+
+  {
+    "id": 977,
+    "name": "Kate Bishop",
+    "aka": [],
+    "tier": "legendary",
+    "event": null,
+    "appearance": "Hawkeye",
+    "frameable": true,
+    "image": "raw/katehawk.png"
+  },
+
+   {
+    "id": 978,
+    "name": "Yelena Belova",
+    "aka": [],
+    "tier": "epic",
+    "event": null,
+    "appearance": "Hawkeye",
+    "frameable": true,
+    "image": "raw/yelenahawk.png"
+  },
+
+   {
+    "id": 979,
+    "name": "Kingpin",
+    "aka": ["Wilson Fisk"],
+    "tier": "epic",
+    "event": null,
+    "appearance": "Hawkeye",
+    "frameable": true,
+    "image": "raw/kingpinhawk.png"
+  },
+
+   {
+    "id": 980,
+    "name": "Swordsman",
+    "aka": ["Jack Duquesne"],
+    "tier": "epic",
+    "event": null,
+    "appearance": "Hawkeye",
+    "frameable": true,
+    "image": "raw/swordsman.png"
+  },
+
+   {
+    "id": 981,
+    "name": "Eleanor Bishop",
+    "aka": [],
+    "tier": "rare",
+    "event": null,
+    "appearance": "Hawkeye",
+    "frameable": true,
+    "image": "raw/eleanorhawk.png"
+  },
+
+   {
+    "id": 982,
+    "name": "Echo",
+    "aka": ["Maya Lopez"],
+    "tier": "rare",
+    "event": null,
+    "appearance": "Hawkeye",
+    "frameable": true,
+    "image": "raw/echohawk.png"
+  },
+
+   {
+    "id": 983,
+    "name": "Kazi Kazimierczak",
+    "aka": [],
+    "tier": "rare",
+    "event": null,
+    "appearance": "Hawkeye",
+    "frameable": true,
+    "image": "raw/kazihawk.png"
+  },
+
+   {
+    "id": 984,
+    "name": "Lucky The Pizza Dog",
+    "aka": [],
+    "tier": "uncommon",
+    "event": null,
+    "appearance": "Hawkeye",
+    "frameable": true,
+    "image": "raw/luckyhawk.png"
+  },
+
+   {
+    "id": 985,
+    "name": "The Tracksuit Mafia",
+    "aka": [],
+    "tier": "uncommon",
+    "event": null,
+    "appearance": "Hawkeye",
+    "frameable": true,
+    "image": "raw/tracksuithawk.png"
+  },
+
+   {
+    "id": 986,
+    "name": "Armand Duquesne III",
+    "aka": [],
+    "tier": "uncommon",
+    "event": null,
+    "appearance": "Hawkeye",
+    "frameable": true,
+    "image": "raw/armand3hawk.png"
+  },
+
+  {
+    "id": 987,
+    "name": "Armand Duquesne VII",
+    "aka": [],
+    "tier": "uncommon",
+    "event": null,
+    "appearance": "Hawkeye",
+    "frameable": true,
+    "image": "raw/armand7hawk.png"
+  },
+
+   {
+    "id": 988,
+    "name": "Laura Barton",
+    "aka": [],
+    "tier": "common",
+    "event": null,
+    "appearance": "Hawkeye",
+    "frameable": true,
+    "image": "raw/laurahawk.png"
+  },
+
+   {
+    "id": 989,
+    "name": "Lila Barton",
+    "aka": [],
+    "tier": "common",
+    "event": null,
+    "appearance": "Hawkeye",
+    "frameable": true,
+    "image": "raw/lilahawk.png"
+  },
+
+   {
+    "id": 990,
+    "name": "Nathaneil Barton",
+    "aka": [],
+    "tier": "common",
+    "event": null,
+    "appearance": "Hawkeye",
+    "frameable": true,
+    "image": "raw/nathaneilhawk.png"
+  },
+
+   {
+    "id": 991,
+    "name": "Cooper Barton",
+    "aka": [],
+    "tier": "common",
+    "event": null,
+    "appearance": "Hawkeye",
+    "frameable": true,
+    "image": "raw/cooperbarton.png"
+  },
+
+
+
+
+
+
+
+  
+
+
+
+
 ];
