@@ -420,7 +420,12 @@ async function run(source, args = []) {
       }
 
       const update = {
-        $set: values
+        $set: values,
+        $push: { transformationHistory: {
+          from: { cardId: owned.cardId, season, event: owned.event || null, serial: owned.serial },
+          to: { cardId: next.id, season, event: newOwned.event || null, serial: counter.serial },
+          transformedAt: new Date(), method: "reality_stone"
+        } }
       };
 
       if (!event) {

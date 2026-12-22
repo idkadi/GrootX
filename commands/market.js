@@ -1,3 +1,4 @@
+const { newCardHistory } = require("../utils/cardHistory");
 const gxEmojis = require("../data/emojis");
 const cards = require('../data/season1');
 const connectDB = require('../database');
@@ -288,7 +289,7 @@ async function marketImage(market, resolved) {
   }
 }
 
-async function purchase(db, market, index, userId) {
+async function purchase(db, market, index, userId, context) {
   const fresh = await getMarket(db);
 
   if (fresh.revision !== market.revision) {
@@ -383,6 +384,7 @@ async function purchase(db, market, index, userId) {
       }
 
       const copy = {
+        ...newCardHistory(context, context.user || context.author || userId, "market"),
         userId,
         cardId: item.cardId,
         season: SEASON,
@@ -708,7 +710,8 @@ async function handleButton(
     db,
     market,
     index,
-    interaction.user.id
+    interaction.user.id,
+    interaction
   );
 
   if (result.error) {

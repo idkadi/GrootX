@@ -1,3 +1,4 @@
+const { newCardHistory } = require("../utils/cardHistory");
 const gxEmojis = require("../data/emojis");
 const fs = require('fs');
 const path = require('path');
@@ -601,6 +602,7 @@ async function postDrop(
 
         await collection.insertOne(
           {
+            ...newCardHistory({ client, channel, guild: channel.guild }, interaction.user, "autodrop"),
             userId,
             cardId: idOf(card),
             season: SEASON,

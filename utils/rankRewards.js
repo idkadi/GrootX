@@ -1,3 +1,4 @@
+const { newCardHistory } = require("./cardHistory");
 const gxEmojis = require("../data/emojis");
 const cards = require("../data/season0");
 const { getRankEmoji } = require("./ranks");
@@ -60,7 +61,7 @@ async function generateUniqueCode(collectionsCol) {
   }
 }
 
-async function giveRandomCard(db, userId, tier) {
+async function giveRandomCard(db, userId, tier, context) {
   const collectionsCol = db.collection("collections");
   const serialsCol = db.collection("serials");
 
@@ -72,20 +73,22 @@ async function giveRandomCard(db, userId, tier) {
 
   const card = pool[Math.floor(Math.random() * pool.length)];
 
-  await serialsCol.updateOne(
-    { cardId: card.id },
-    { $inc: { serial: 1 } },
-    { upsert: true }
+  const counter = await serialsCol.findOneAndUpdate(
+    { cardId: card.id, $or: [{ season: { $exists: false } }, { season: { $in: [0, "0", "s0", "S0"] } }] },
+    { $inc: { serial: 1 }, $setOnInsert: { season: 0 } },
+    { upsert: true, returnDocument: "after" }
   );
-
-  const serialDoc = await serialsCol.findOne({ cardId: card.id });
+  const serialDoc = counter?.value ?? counter;
+  if (!Number.isSafeInteger(serialDoc?.serial)) throw new Error("Serial allocation failed");
   const serial = serialDoc.serial;
 
   const code = await generateUniqueCode(collectionsCol);
 
   await collectionsCol.insertOne({
+    ...newCardHistory(context, userId, "battle_rank_reward"),
     userId,
     cardId: card.id,
+    season: 0,
     serial,
     code,
     tag: null,
@@ -100,7 +103,7 @@ async function giveRandomCard(db, userId, tier) {
   };
 }
 
-async function giveRankRewards(db, userId, oldTrophies, newTrophies, alreadyClaimed = []) {
+async function giveRankRewards(db, userId, oldTrophies, newTrophies, alreadyClaimed = [], context = {}) {
   const balancesCol = db.collection("balances");
 
   const rewardsToGive = rankRewards.filter(
@@ -128,7 +131,7 @@ async function giveRankRewards(db, userId, oldTrophies, newTrophies, alreadyClai
 
     for (const [tier, amount] of Object.entries(reward.cards || {})) {
       for (let i = 0; i < amount; i++) {
-        const card = await giveRandomCard(db, userId, tier);
+        const card = await giveRandomCard(db, userId, tier, context);
         if (card) cardsGiven.push(card);
       }
     }

@@ -1,3 +1,4 @@
+const { newCardHistory } = require("../utils/cardHistory");
 const gxEmojis = require("../data/emojis");
 const cards = require("../data/season1");
 
@@ -296,6 +297,10 @@ module.exports = {
 
       message = {
         author: interaction.user,
+        guild: interaction.guild,
+        guildId: interaction.guildId,
+        channel: interaction.channel,
+        client: interaction.client,
 
         reply: async payload => {
           await interaction.editReply(
@@ -707,6 +712,7 @@ module.exports = {
           );
 
           await collectionsCol.insertOne({
+            ...newCardHistory(message, interaction.user, "drop", message.author),
             userId: claimerId,
             cardId: Number(cardId),
             season: SEASON,

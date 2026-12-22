@@ -28,7 +28,7 @@ const CATEGORIES = [
 
   ["Cards & Discovery", "🎴", [
     ["drop", "Drop cards and claim one using the drop controls."],
-    ["view <code>", "View an owned card with its season or event image."],
+    ["view <code>", "View a card; switch to Stats for its origin and ownership history."],
     ["collection", "Browse your owned cards."],
     [
       "search n:<name> [s:<season>] [t:<tier>]",
@@ -36,10 +36,11 @@ const CATEGORIES = [
     ],
     [
       "info <name>",
-      "Find character versions; use the selection and season controls."
+      "Find card versions, current serial, serial owners and Card Champion rankings."
     ],
     ["list", "Browse the card catalogue."],
-    ["series", "Browse available series, including Halloween 26."],
+    ["series", "Browse series; image mode shows 8 cards in a 2 × 4 grid."],
+    ["profilepage <album> <page>", "Show an owned album page on your profile; profilepage clear removes it."],
     ["dupes", "Find duplicate cards in your collection."],
     [
       "wishlist add n:<name> [s:<season>] [a:<series>]",

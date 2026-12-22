@@ -1,3 +1,4 @@
+const { newCardHistory } = require("../utils/cardHistory");
 const gxEmojis = require("../data/emojis");
 const cards0 = require("../data/season0");
 const cards1 = require("../data/season1");
@@ -330,6 +331,7 @@ module.exports = {
           }
 
           claimedCode = await saveCard(collections, {
+            ...newCardHistory(message, interaction.user, "giveaway", message.user || message.author),
             userId: interaction.user.id,
             cardId,
             season,

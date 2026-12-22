@@ -1,3 +1,5 @@
+const { seriesGrid } = require("../utils/seriesGrid");
+const { resolveEntry } = require("../utils/battleCatalogue");
 const gxEmojis = require("../data/emojis");
 const {
   EmbedBuilder,
@@ -403,6 +405,7 @@ module.exports = {
         ...(event ? { event } : { $or: [{ event: "" }, { event: null }, { event: { $exists: false } }] }) };
 
       let ownedIds = new Set();
+      let ownedById = new Map();
       let alreadyClaimed = false;
 
       async function refresh() {
@@ -414,7 +417,7 @@ module.exports = {
                 cardId: 1,
                 season: 1,
                 cardSeason: 1,
-                event: 1
+                event: 1, serial: 1, serialNumber: 1, code: 1, frameId: 1
               }
             }
           ).toArray(),
@@ -427,14 +430,14 @@ module.exports = {
           )
         ]);
 
-        ownedIds = new Set(
-          ownedCards
-            .filter(card =>
-              normalizeSeason(card) === season &&
-              clean(card.event) === event
-            )
-            .map(card => String(card.cardId))
-        );
+        ownedById = new Map();
+        for (const owned of ownedCards) {
+          const record = resolveEntry(owned);
+          if (record?.season !== season || clean(record.event) !== event) continue;
+          const key = String(owned.cardId), previous = ownedById.get(key);
+          if (!previous || Number(owned.serial ?? Infinity) < Number(previous.serial ?? Infinity)) ownedById.set(key, owned);
+        }
+        ownedIds = new Set(ownedById.keys());
 
         alreadyClaimed = Boolean(
           oldClaim || claimKeys.some(key => balanceClaim?.seriesClaims?.[key])
@@ -469,7 +472,7 @@ module.exports = {
       function components() {
         const itemCount = mode === "list"
           ? totalPages
-          : seriesCards.length;
+          : Math.ceil(seriesCards.length / 8);
 
         const navigation = new ActionRowBuilder().addComponents(
           new ButtonBuilder()
@@ -540,6 +543,7 @@ module.exports = {
       }
 
       async function getPayload(content = "") {
+        await refresh();
         const embed = baseEmbed();
         const files = [];
 
@@ -571,49 +575,11 @@ module.exports = {
               )
             });
         } else {
-          const card = seriesCards[imageIndex];
+          const buffer = await seriesGrid(seriesCards, ownedById, season, event, imageIndex);
+          const imageName = "series-grid.png";
+          files.push(new AttachmentBuilder(buffer, { name: imageName }));
+          embed.setImage(`attachment://${imageName}`);
 
-          // Catalog previews use their default season/event frame.
-          const buffer = await renderCard(
-            {
-              ...card,
-              season,
-              event: event || null
-            },
-            "?",
-            {
-              season,
-              event: event || null
-            }
-          );
-
-          const imageName = "series-card.png";
-
-          files.push(
-            new AttachmentBuilder(buffer, { name: imageName })
-          );
-
-          embed
-            .setTitle(
-              clip(
-                `${owns(card) ? "✅" : "☐"} ${seasonEmoji} ${card.name}`,
-                256
-              )
-            )
-            .setDescription(
-              `${TIER_EMOJIS[clean(card.tier)] || "🎴"} ` +
-              `**${clip(card.tier, 50)}**\n\n` +
-              `Series: **${clip(seriesName, 150)}**\n` +
-              `Card: **${imageIndex + 1}/${seriesCards.length}**\n` +
-              `Status: **${owns(card) ? "Owned" : "Missing"}**`
-            )
-            .setImage(`attachment://${imageName}`)
-            .setFooter({
-              text: clip(
-                `Season ${season} • ${statusText()}`,
-                2048
-              )
-            });
         }
 
         return {
@@ -682,8 +648,8 @@ module.exports = {
               page = (page + step + totalPages) % totalPages;
             } else {
               imageIndex =
-                (imageIndex + step + seriesCards.length) %
-                seriesCards.length;
+                (imageIndex + step + Math.ceil(seriesCards.length / 8)) %
+                Math.ceil(seriesCards.length / 8);
             }
           } else if (interaction.customId === "series_claim") {
             // Recheck ownership and existing claims immediately before payment.

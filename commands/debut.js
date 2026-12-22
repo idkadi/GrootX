@@ -1,3 +1,4 @@
+const { newCardHistory } = require("../utils/cardHistory");
 const gxEmojis = require("../data/emojis");
 const {
   EmbedBuilder,
@@ -186,7 +187,8 @@ async function giveCard(
   userId,
   card,
   session,
-  source
+  source,
+  context
 ) {
   const cardId = Number(card.id);
 
@@ -218,6 +220,7 @@ async function giveCard(
   }
 
   const owned = {
+    ...newCardHistory(context, userId, source),
     userId,
     cardId,
     season: CURRENT_SEASON,
@@ -286,7 +289,8 @@ function resolveCard(owned) {
 async function claimStarter(
   db,
   userId,
-  token
+  token,
+  context
 ) {
   return retryWrite(() =>
     transaction(db, async session => {
@@ -321,7 +325,8 @@ async function claimStarter(
         userId,
         card,
         session,
-        "debut-starter"
+        "debut-starter",
+        context
       );
 
       const result = await states.updateOne(
@@ -353,7 +358,8 @@ async function finish(
   db,
   userId,
   token,
-  input
+  input,
+  context
 ) {
   return retryWrite(() =>
     transaction(db, async session => {
@@ -489,7 +495,8 @@ async function finish(
             userId,
             card,
             session,
-            "debut-reward"
+            "debut-reward",
+            context
           )
         );
       }
@@ -1060,7 +1067,8 @@ async function execute(message) {
             db,
             user.id,
             token,
-            input
+            input,
+            message
           );
 
           await submitted.editReply(
@@ -1211,7 +1219,8 @@ async function execute(message) {
             await claimStarter(
               db,
               user.id,
-              token
+              token,
+              message
             );
 
             stage = "view";

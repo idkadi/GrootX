@@ -18,7 +18,7 @@ function loadForTest(name,extra){
  const filename=path.join(root,name);
  const real=Module.createRequire(filename);
  const context={module:{exports:{}},exports:{},__dirname:path.dirname(filename),console,Buffer,process,
- require:id=>id==='discord.js'?chain:id==='canvas'?chain:id==='../database'?async()=>({}):id.includes('renderCard')?chain:real(id)};
+ require:id=>id==='discord.js'?chain:id==='canvas'?chain:id==='../database'?async()=>({}):(id.includes('renderCard')||id.includes('seriesGrid'))?chain:real(id)};
  vm.runInNewContext(source(name)+'\nmodule.exports.__test={'+extra+'};',context,{filename});
  return context.module.exports.__test;
 }

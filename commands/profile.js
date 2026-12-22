@@ -1,3 +1,4 @@
+const { generateAlbumPage } = require("../utils/albumRenderer");
 const gxEmojis = require("../data/emojis");
 const fs = require("fs");
 const path = require("path");
@@ -193,7 +194,6 @@ function summarize(owned, selected) {
     Object.keys(TIERS).map(tier => [tier, 0])
   );
 
-  let events = 0;
   let unknown = 0;
   let matched = 0;
   let other = 0;
@@ -207,18 +207,10 @@ function summarize(owned, selected) {
     matched++;
     unique.add(record.key);
 
-    // Event cards are displayed separately from ordinary Legendary cards.
-    if (record.event) {
-      events++;
-    } else {
-      const tier = clean(record.card.tier);
+    const tier = record.event && clean(record.card.tier) !== "mythical" ? "special" : clean(record.card.tier);
+    if (tier in tiers) tiers[tier]++;
+    else other++;
 
-      if (tier in tiers) {
-        tiers[tier]++;
-      } else {
-        other++;
-      }
-    }
   }
 
   const percent = catalogue.length
@@ -231,7 +223,6 @@ function summarize(owned, selected) {
     catalogue: catalogue.length,
     duplicates: matched - unique.size,
     tiers,
-    events,
     unknown,
     other,
     percent
@@ -387,7 +378,8 @@ async function execute(target, args = []) {
 
     const id = `gxprofile:${target.id}`;
 
-    function payload(disabled = false) {
+    let showShowcase = false;
+    async function payload(disabled = false) {
       const stats = summarize(owned, selected);
 
       const label = selected === "all"
@@ -410,11 +402,6 @@ async function execute(target, args = []) {
           `**${fmt(stats.tiers[tier])}**`
         );
 
-      if (stats.events) {
-        tierLines.push(
-          `🎃 Event · **${fmt(stats.events)}**`
-        );
-      }
 
       if (stats.other) {
         tierLines.push(
@@ -513,10 +500,34 @@ async function execute(target, args = []) {
           .setStyle(ButtonStyle.Secondary)
           .setDisabled(disabled);
 
+      const tabs = new ActionRowBuilder().addComponents(
+        button("profile", "Profile").setStyle(showShowcase ? ButtonStyle.Secondary : ButtonStyle.Primary),
+        button("showcase", "Showcase").setStyle(showShowcase ? ButtonStyle.Primary : ButtonStyle.Secondary)
+      );
+      if (showShowcase) {
+        const setting = await db.collection("profileSettings").findOne({ userId: user.id });
+        const saved = setting?.showcase;
+        const album = saved ? await db.collection("albums").findOne({ _id: saved.albumId, userId: user.id }) : null;
+        const page = album?.pages?.[Number(saved?.page) - 1];
+        if (!page || page.layout == null) return {
+          embeds: [new EmbedBuilder().setColor(0x8b5cf6).setTitle(`${text(user.username)} • Showcase`).setDescription(saved ? "The selected album page is unavailable. Choose another with /profilepage." : "No album page selected. Set one with /profilepage.")],
+          attachments: [], files: [], components: [tabs], allowedMentions: { parse: [] }
+        };
+        try {
+          const generated = await generateAlbumPage(db, album, page, saved.page);
+          generated.embed.setTitle(`${text(user.username)} • ${text(album.name)}`);
+          return { embeds: [generated.embed], attachments: [], files: [generated.file], components: [tabs], allowedMentions: { parse: [] } };
+        } catch (error) {
+          console.error("[profile showcase]", error);
+          return { embeds: [new EmbedBuilder().setTitle("Showcase unavailable").setDescription("This album page could not be rendered. Check its layout and assets.")], attachments: [], files: [], components: [tabs], allowedMentions: { parse: [] } };
+        }
+      }
       return {
+        attachments: [], files: [],
         embeds: [embed],
 
         components: [
+          tabs,
           new ActionRowBuilder()
             .addComponents(select),
 
@@ -534,7 +545,8 @@ async function execute(target, args = []) {
       };
     }
 
-    const menu = await reply(payload());
+    let menu = await reply(await payload());
+    if (!menu?.createMessageComponentCollector && slash) menu = await target.fetchReply();
 
     const collector =
       menu.createMessageComponentCollector({
@@ -575,7 +587,9 @@ async function execute(target, args = []) {
             return;
           }
 
-          if (action === "season") {
+          if (action === "profile" || action === "showcase") {
+            showShowcase = action === "showcase";
+          } else if (action === "season") {
             const value = interaction.values?.[0];
 
             if (!views.includes(value)) return;
@@ -599,7 +613,7 @@ async function execute(target, args = []) {
             return;
           }
 
-          await menu.edit(payload());
+          await menu.edit(await payload());
         })
         .catch(error =>
           console.error("[profile] Menu:", error)
@@ -608,7 +622,7 @@ async function execute(target, args = []) {
 
     collector.on("end", () => {
       queue = queue
-        .then(() => menu.edit(payload(true)))
+        .then(() => menu.edit({ components: [] }))
         .catch(() => {});
     });
   } catch (error) {

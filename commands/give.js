@@ -1,3 +1,4 @@
+const { transferUpdate } = require("../utils/cardHistory");
 const {
   EmbedBuilder,
   ActionRowBuilder,
@@ -338,17 +339,7 @@ async function runGive({
 
         const changed = await collection.updateOne(
           transferFilter(card, author.id),
-          {
-            $set: {
-              userId: target.id,
-              favorite: false
-            },
-
-            // Tags belong to the giver.
-            $unset: {
-              tag: ''
-            }
-          }
+          transferUpdate(interaction || message, author, target, 'gift', button.id)
         );
 
         if (changed.modifiedCount !== 1) {

@@ -10,7 +10,7 @@ const {
   giveRankRewards
 } = require("./rankRewards");
 
-module.exports = async (winnerId, loserId) => {
+module.exports = async (winnerId, loserId, context = {}) => {
   const db = await connectDB();
 
   const rankedCol =
@@ -139,7 +139,8 @@ module.exports = async (winnerId, loserId) => {
       winnerId,
       oldWinnerTrophies,
       winner.trophies,
-      winner.rewardsClaimed || []
+      winner.rewardsClaimed || [],
+      context
     );
 
   winner.rewardsClaimed = [

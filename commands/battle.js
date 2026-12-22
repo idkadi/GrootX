@@ -472,7 +472,7 @@ async function finishBattle(client, battle, winnerId, reason = "") {
     let rankedText = "";
 
     try {
-      const ranked = await updateRanked(winnerId, loserId);
+      const ranked = await updateRanked(winnerId, loserId, { client, channel, guild: channel.guild });
 
       rankedText =
         `\n\n🏅 **Ranked Update**\n` +

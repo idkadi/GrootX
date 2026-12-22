@@ -1,3 +1,4 @@
+const { newCardHistory } = require("../utils/cardHistory");
 const gxEmojis = require("../data/emojis");
 const fs = require('fs');
 const path = require('path');
@@ -362,6 +363,7 @@ async function execute(source) {
 
             await collection.insertOne(
               {
+                ...newCardHistory(source, source.user || source.author, "snap"),
                 userId,
                 cardId: Number(card.id),
                 season: SEASON,

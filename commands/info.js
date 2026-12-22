@@ -1,3 +1,5 @@
+const connectDB = require("../database");
+const { cardStats } = require("../utils/cardStats");
 const gxEmojis = require("../data/emojis");
 const {
   ActionRowBuilder,
@@ -95,6 +97,7 @@ async function execute(message, args = []) {
       payload = { content: payload };
     }
 
+    payload.allowedMentions = { parse: [], repliedUser: false };
     if (!slash) return message.reply(payload);
 
     return message.deferred
@@ -136,7 +139,9 @@ async function execute(message, args = []) {
     let season = 0;
     let busy = false;
 
-    const pageSize = 15;
+    const pageSize = 8;
+    let showStats = false;
+    const db = await connectDB();
     const pageCount = Math.ceil(groups.length / pageSize);
     const cache = new Map();
 
@@ -165,25 +170,7 @@ async function execute(message, args = []) {
       const embed = new EmbedBuilder()
         .setColor(0x00aeff)
         .setTitle("🔎 Choose a card")
-        .setDescription(
-          current
-            .map((group, index) => {
-              const card = group.cards[0] || group.cards[1];
-
-              const availableSeasons = Object.keys(group.cards)
-                .map(value => SEASON_EMOJIS[Number(value)])
-                .join(" ");
-
-              return (
-                `**${page * pageSize + index + 1}. ` +
-                `${card.name}** • ${(card.aka || []).join(", ")} • ${appearance(card)}\n` +
-                `└ ${
-                  eventLabel(card) || card.tier || "Unknown"
-                } • ${availableSeasons}`
-              );
-            })
-            .join("\n\n")
-        )
+        .setDescription("Select a card variant below.")
         .setFooter({
           text:
             `Page ${page + 1}/${pageCount} • ` +
@@ -198,9 +185,9 @@ async function execute(message, args = []) {
             const card = group.cards[0] || group.cards[1];
 
             return {
-              label: String(card.name).slice(0, 100),
+              label: `${page * pageSize + index + 1}. ${card.name}`.slice(0, 100),
               description: (
-                `${(card.aka || []).join(", ")} • ${appearance(card)} • ` +
+                `${appearance(card)} • ` +
                 `${
                   eventLabel(card) || card.tier || "Unknown"
                 }`
@@ -237,7 +224,8 @@ async function execute(message, args = []) {
       const card = group.cards[season];
       const key = `${selected}:${season}`;
 
-      if (!cache.has(key)) {
+      const stats = await cardStats(db, card, season);
+      if (!showStats && !cache.has(key)) {
         const data = {
           ...card,
           season
@@ -304,7 +292,14 @@ async function execute(message, args = []) {
             "GrootX • Switch between available seasons below"
         });
 
-      if (card.event) embed.addFields({ name: "🎉 Event", value: eventLabel(card) || appearance(card), inline: true });
+      embed.addFields({ name: "🔢 Current Serial", value: String(stats.currentSerial), inline: true });
+      if (showStats) {
+        embed.setImage(null).setDescription(null).setFields(
+          { name: "🔢 Serials", value: stats.serials.map(entry => `${entry.serial}. ${entry.owners.length ? entry.owners.map(id => `<@${id}>`).join(" / ") : entry.issued ? "Not currently owned" : "Not issued"}`).join("\n") },
+          { name: "🏆 Card Champion", value: [0,1,2].map(i => `${i+1}. ${stats.champions[i] ? `<@${stats.champions[i][0]}> (${stats.champions[i][1]} cards)` : "—"}`).join("\n") }
+        );
+      }
+      if (!showStats && card.event) embed.addFields({ name: "🎉 Event", value: eventLabel(card) || appearance(card), inline: true });
 
       const row = new ActionRowBuilder().addComponents(
         ...[0, 1].map(value =>
@@ -322,6 +317,7 @@ async function execute(message, args = []) {
         )
       );
 
+      row.addComponents(button("info_stats", showStats ? "Details" : "Stats"));
       if (groups.length > 1) {
         row.addComponents(
           button("info_back", "Back to results")
@@ -332,10 +328,8 @@ async function execute(message, args = []) {
         content: null,
         embeds: [embed],
         attachments: [],
-        files: [
-          new AttachmentBuilder(cache.get(key), {
-            name: imageName
-          })
+        files: showStats ? [] : [
+          new AttachmentBuilder(cache.get(key), { name: imageName })
         ],
         components: [row]
       };
@@ -344,7 +338,8 @@ async function execute(message, args = []) {
     const payload = () =>
       selected === null ? menuPayload() : cardPayload();
 
-    const sent = await reply(await payload());
+    let sent = await reply(await payload());
+    if (!sent?.createMessageComponentCollector && slash) sent = await message.fetchReply();
 
     const collector = sent.createMessageComponentCollector({
       time: 180000
@@ -369,15 +364,19 @@ async function execute(message, args = []) {
         busy = true;
         acquired = true;
 
-        if (interaction.customId === "info_prev") {
+        if (interaction.customId === "info_stats") {
+          showStats = !showStats;
+        } else if (interaction.customId === "info_prev") {
           page = Math.max(0, page - 1);
         } else if (interaction.customId === "info_next") {
           page = Math.min(pageCount - 1, page + 1);
         } else if (interaction.customId === "info_pick") {
+          showStats = false;
           selected = Number(interaction.values[0]);
           season = initialSeason(groups[selected]);
         } else if (interaction.customId === "info_back") {
           selected = null;
+          showStats = false;
         } else if (
           interaction.customId.startsWith("info_season_")
         ) {

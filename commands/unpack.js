@@ -1,3 +1,4 @@
+const { newCardHistory } = require("../utils/cardHistory");
 const gxEmojis = require("../data/emojis");
 const { randomInt } = require('crypto');
 
@@ -257,6 +258,7 @@ async function execute(source, args = []) {
       );
 
       const owned = {
+        ...newCardHistory(source, source.user || source.author, "pack"),
         userId,
         cardId,
         season: pack.season,

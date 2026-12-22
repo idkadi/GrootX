@@ -1,3 +1,4 @@
+const { transferUpdate } = require("../utils/cardHistory");
 const { SlashCommandBuilder } = require('discord.js');
 const connectDB = require('../database');
 
@@ -363,13 +364,7 @@ async function execute(source) {
               code,
               favorite: { $ne: true }
             },
-            {
-              $set: {
-                userId: to,
-                favorite: false,
-                tag: null
-              }
-            },
+            transferUpdate(source, from, to, 'trade', trade._id),
             { session }
           );
 
