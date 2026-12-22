@@ -54,7 +54,7 @@ function getCardData(cardId) {
 function getCardCost(card) {
   const tier = (card?.tier || "").toLowerCase();
 
-  if (tier === "legendary") return 3;
+  if (["legendary", "special", "mythical"].includes(tier)) return 3;
   if (tier === "epic") return 2;
 
   return 1;

@@ -41,12 +41,11 @@ const databases = [toArray(season0Data), toArray(season1Data)];
 const seasonEmoji = season => SEASON_EMOJIS[Number(season) === 1 ? 1 : 0];
 const appearance = card => card.appearance || card.show || "Unknown";
 const isHalloween = card => card.event === "halloween2026";
-const rarity = card => isHalloween(card)
-  ? "Halloween"
-  : card.tier || card.rarity || "Unknown";
+const rarity = card => card.tier || card.rarity || "Unknown";
 
 function cardEmoji(card) {
   if (String(card.tier).toLowerCase() === "mythical") return gxEmojis.tiers.mythical;
+  if (String(card.tier).toLowerCase() === "special") return gxEmojis.tiers.special;
   if (isHalloween(card)) return "🎃";
 
   return {
@@ -55,6 +54,7 @@ function cardEmoji(card) {
     rare: gxEmojis.tiers.rare,
     epic: gxEmojis.tiers.epic,
     legendary: gxEmojis.tiers.legendary,
+  special: gxEmojis.tiers.special,
   mythical: gxEmojis.tiers.mythical
   }[String(card.tier || card.rarity || "").toLowerCase()] || "❓";
 }

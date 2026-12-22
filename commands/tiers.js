@@ -52,6 +52,7 @@ function tierEmoji(tier) {
       return gxEmojis.tiers.rare;
     case "epic":
       return gxEmojis.tiers.epic;
+    case "special": return gxEmojis.tiers.special;
     case "mythical": return gxEmojis.tiers.mythical;
     case "legendary":
       return gxEmojis.tiers.legendary;

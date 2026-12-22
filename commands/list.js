@@ -27,7 +27,9 @@ module.exports = {
       "uncommon",
       "rare",
       "epic",
-      "legendary"
+      "legendary",
+      "special",
+      "mythical"
     ];
 
     // FILTER BY TIER

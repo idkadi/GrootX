@@ -48,6 +48,7 @@ const colors = {
   rare: 0xffd700,
   epic: 0x8000ff,
   legendary: 0xe53935,
+  special: 0xd4af37,
   mythical: 0x000000
 };
 
@@ -257,6 +258,8 @@ async function execute(message, args = []) {
         .setColor(
           String(card.tier).toLowerCase() === "mythical"
             ? 0x000000
+            : String(card.tier).toLowerCase() === "special"
+            ? 0xd4af37
             : winter(card)
             ? 0x80dfff
             : halloween(card)

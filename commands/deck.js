@@ -698,6 +698,7 @@ async function execute(target, args = []) {
         );
       }
 
+      const extraCounts = { special: 0, mythical: 0 };
       let legendaryCount = 0;
       let epicCount = 0;
 
@@ -705,11 +706,16 @@ async function execute(target, args = []) {
         const deckCard = getCardData(entry);
         const tier = clean(deckCard.tier);
 
+        if (tier in extraCounts) extraCounts[tier]++;
         if (tier === "legendary") legendaryCount++;
         if (tier === "epic") epicCount++;
       }
 
       const newTier = clean(card.tier);
+      const extraLimit = { special: 2, mythical: 1 }[newTier];
+      if (extraLimit && extraCounts[newTier] >= extraLimit) {
+        return message.reply(`❌ Maximum **${extraLimit} ${newTier}** cards per deck.`);
+      }
 
       if (
         newTier === "legendary" &&
@@ -717,7 +723,7 @@ async function execute(target, args = []) {
       ) {
         return message.reply(
           `❌ You can only have **${MAX_LEGENDARY} Legendary** ` +
-          "cards in a battle deck, including Legendary event cards."
+          "cards in a battle deck."
         );
       }
 
@@ -727,7 +733,7 @@ async function execute(target, args = []) {
       ) {
         return message.reply(
           `❌ You can only have **${MAX_EPIC} Epic** ` +
-          "cards in a battle deck, including Epic event cards."
+          "cards in a battle deck."
         );
       }
 
@@ -855,8 +861,8 @@ async function execute(target, args = []) {
         )
         .setDescription(
           "12 cards • Common/Uncommon/Rare: 1 energy • " +
-          "Epic: 2 • Legendary: 3\n" +
-          "Event cards follow their actual tier. " +
+          "Epic: 2 • Legendary/Special/Mythical: 3\n" +
+          "Max 2 Special and 1 Mythical per deck. " +
           "Battle bonuses stack." +
           (
             missing

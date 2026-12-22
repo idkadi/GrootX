@@ -24,7 +24,9 @@ const REWARDS = {
   uncommon: 300,
   rare: 500,
   epic: 700,
-  legendary: 1500
+  legendary: 1500,
+  special: 2000,
+  mythical: 5000
 };
 
 const TIER_EMOJIS = {
@@ -33,6 +35,7 @@ const TIER_EMOJIS = {
   rare: gxEmojis.tiers.rare,
   epic: gxEmojis.tiers.epic,
   legendary: gxEmojis.tiers.legendary,
+  special: gxEmojis.tiers.special,
   mythical: gxEmojis.tiers.mythical
 };
 

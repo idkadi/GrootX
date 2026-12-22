@@ -36,7 +36,7 @@ const catalog = Array.isArray(catalogData)
 const regular = catalog.filter(
   card =>
     !card.event &&
-    String(card.tier).toLowerCase() !== "mythical" &&
+    !["special", "mythical"].includes(String(card.tier).toLowerCase()) &&
     (card.rawImage || card.image) &&
     Number.isFinite(Number(card.id))
 );
@@ -58,6 +58,7 @@ const TIERS = {
   rare: gxEmojis.tiers.rare,
   epic: gxEmojis.tiers.epic,
   legendary: gxEmojis.tiers.legendary,
+  special: gxEmojis.tiers.special,
   mythical: gxEmojis.tiers.mythical
 };
 

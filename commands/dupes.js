@@ -25,6 +25,7 @@ const isHalloween = (card, entry = {}) =>
   (entry.event || card.event) === "halloween2026";
 
 const cardEmoji = (card, entry) =>
+  String(card.tier).toLowerCase() === "special" ? gxEmojis.tiers.special :
   String(card.tier).toLowerCase() === "mythical" ? gxEmojis.tiers.mythical :
   isHalloween(card, entry) ? "🎃" : getTierEmoji(card.tier);
 
@@ -76,7 +77,7 @@ module.exports = {
         .setName("tier")
         .setDescription("Optional rarity filter")
         .addChoices(
-          ...["common", "uncommon", "rare", "epic", "legendary", "mythical"].map(
+          ...["common", "uncommon", "rare", "epic", "legendary", "special", "mythical"].map(
             tier => ({ name: tier, value: tier })
           )
         )
@@ -152,7 +153,7 @@ module.exports = {
         "rare",
         "epic",
         "legendary",
-        "mythical"
+        "special", "mythical"
       ];
 
       let tierFilter = null;
@@ -441,7 +442,7 @@ module.exports = {
         });
 
         const embed = new EmbedBuilder()
-          .setColor(String(card.tier).toLowerCase() === "mythical" ? 0x000000 : 0x00aeff)
+          .setColor(gxEmojis.tierColors[String(card.tier).toLowerCase()] ?? 0x00aeff)
           .setTitle(`${getSeasonEmoji(season)} ${card.name}`)
           .setDescription(
             `${cardEmoji(card, entry)} **${

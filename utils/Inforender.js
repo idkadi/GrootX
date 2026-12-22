@@ -25,7 +25,8 @@ const COLORS = {
   rare: "#FFD700",
   epic: "#7A2CFF",
   legendary: "#E53935",
-      mythical: "#000000"
+  special: "#D4AF37",
+  mythical: "#000000"
 };
 
 // ==========================================

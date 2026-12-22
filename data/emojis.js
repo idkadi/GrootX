@@ -10,6 +10,7 @@ module.exports = {
     rare: "<:rare:1582796983284932688>",
     epic: "<:epic:1582797683628703855>",
     legendary: "<:legendary:1582796952289157161>",
+    special: "<:special:1584928651940597801>",
     mythical: "<:mythical:1582802411809017928>"
   },
 
@@ -126,4 +127,4 @@ emojis.itemEmoji = function itemEmoji(value) {
   return Object.hasOwn(emojis.itemDefinitions, key) ? emojis.itemDefinitions[key].emoji : "📦";
 };
 emojis.tierColors = { common: 0xcd7f32, uncommon: 0xc0c0c0, rare: 0xffd700,
-  epic: 0x8000ff, legendary: 0xe53935, mythical: 0x000000 };
+  epic: 0x8000ff, legendary: 0xe53935, special: 0xd4af37, mythical: 0x000000 };

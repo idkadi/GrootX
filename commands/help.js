@@ -94,7 +94,7 @@ const CATEGORIES = [
     ],
     [
       "burn <code>",
-      "Event cards give the same burn materials as Legendary cards."
+      "Special and Mythical cards have their own burn rewards."
     ]
   ]],
 
@@ -162,7 +162,7 @@ const CATEGORIES = [
   ["Decks & Battles", "⚔️", [
     [
       "deck",
-      "Manage your decks: 12 cards, at most 4 Legendary and 4 Epic."
+      "Manage your decks: 12 cards, at most 4 Legendary, 4 Epic, 2 Special and 1 Mythical."
     ],
     ["battle", "Play a battle across 3 locations and 6 turns."]
   ]],
@@ -332,8 +332,8 @@ async function showHelp(target, args = []) {
       "Get your referral code using `refer`.\n\n" +
 
       "**Tiers**\n" +
-      "Common → Uncommon → Rare → Epic → Legendary\n" +
-      "Halloween 26 cards are event cards.\n\n" +
+      "Common → Uncommon → Rare → Epic → Legendary → Special → Mythical\n" +
+      "Event cards use the Special tier.\n\n" +
 
       (gxEmojis.seasons[0] + " **S0** = Season 0 • ") +
       "**S1** = Season 1\n" +

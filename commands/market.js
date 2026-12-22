@@ -20,7 +20,7 @@ const COIN = gxEmojis.currencies.coins;
 const REFRESH = 20 * 60 * 60 * 1000;
 const IST = 330 * 60 * 1000;
 const DAY = 86400000;
-const VERSION = 2;
+const VERSION = 3;
 
 const PRICES = {
   common: 1000,
@@ -36,6 +36,7 @@ const EMOJIS = {
   rare: gxEmojis.tiers.rare,
   epic: gxEmojis.tiers.epic,
   legendary: gxEmojis.tiers.legendary,
+  special: gxEmojis.tiers.special,
   mythical: gxEmojis.tiers.mythical
 };
 
@@ -64,6 +65,7 @@ function calendar(now) {
 
 function eligible(card, tier) {
   return (
+    !["special", "mythical"].includes(String(card.tier).toLowerCase()) &&
     !card.event &&
     !/halloween/i.test(
       String(card.appearance || card.series || '')
@@ -303,7 +305,7 @@ async function purchase(db, market, index, userId) {
       String(card.id) === String(item?.cardId)
   );
 
-  if (!card || !item) {
+  if (!card || !item || !eligible(card, item.tier)) {
     return {
       error:
         'Card data is unavailable. No coins were charged.'

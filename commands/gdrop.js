@@ -84,7 +84,7 @@ async function privateNotice(interaction, content) {
 
 module.exports = {
   name: "gdrop",
-  aliases: ["giveawaydrop"],
+  aliases: ["giveawaydrop", "gdrops"],
 
   data: new SlashCommandBuilder()
     .setName("gdrop")
@@ -182,7 +182,6 @@ module.exports = {
       }
 
       const card = matches[0];
-      if (String(card.tier).toLowerCase() === "mythical") return await reply("❌ Mythical cards cannot be distributed through drops.");
       const cardName = String(card.name).slice(0, 150);
       const event = card.event || null;
 
@@ -209,10 +208,10 @@ module.exports = {
       );
 
       const embed = new EmbedBuilder()
-        .setColor(event === "halloween2026" ? 0xf28c28 : 0x57f287)
+        .setColor(gxEmojis.tierColors[String(card.tier).toLowerCase()] ?? 0x57f287)
         .setTitle("🎁 Giveaway Drop")
         .setDescription(
-          `${SEASONS[season]} **${cardName}**\n` +
+          `${SEASONS[season]} ${gxEmojis.tiers[String(card.tier).toLowerCase()] || "🎴"} **${cardName}**\n` +
           `Season ${season} • Card ID: ${cardId}` +
           (event === "halloween2026" ? "\n🎃 Halloween 26" : "") +
           "\n\nClick below to claim!"
@@ -255,7 +254,7 @@ module.exports = {
           EmbedBuilder.from(embed)
             .setTitle("🎁 Giveaway Expired")
             .setDescription(
-              `${SEASONS[season]} **${cardName}**\nNobody claimed this card.`
+              `${SEASONS[season]} ${gxEmojis.tiers[String(card.tier).toLowerCase()] || "🎴"} **${cardName}**\nNobody claimed this card.`
             )
             .setFooter({
               text: "This giveaway has ended."
@@ -357,7 +356,7 @@ module.exports = {
               EmbedBuilder.from(embed)
                 .setTitle("🎁 Giveaway Claimed")
                 .setDescription(
-                  `${SEASONS[season]} **${cardName}**\n` +
+                  `${SEASONS[season]} ${gxEmojis.tiers[String(card.tier).toLowerCase()] || "🎴"} **${cardName}**\n` +
                   `Season ${season} • Card ID: ${cardId}\n` +
                   `Serial: **#${assignedSerial}** • Code: \`${claimedCode}\``
                 )

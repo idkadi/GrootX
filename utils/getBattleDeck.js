@@ -11,7 +11,7 @@ async function getBattleDeck(userId,deckNo){
  if(!deck?.unlocked)return {ok:false,reason:'This deck is locked.',cards:[]};
  const codes=(deck.cards??[]).map(clean);
  if(codes.length!==12||new Set(codes).size!==12)return {ok:false,reason:'Deck must have 12 unique card codes.',cards:[]};
- const entries=await db.collection('collections').find({userId}).toArray(),identities=new Set(),counts={legendary:0,epic:0},result=[];
+ const entries=await db.collection('collections').find({userId}).toArray(),identities=new Set(),counts={legendary:0,epic:0,special:0,mythical:0},result=[];
  for(const code of codes){
    const matches=entries.filter(e=>clean(e.code)===code);
    if(matches.length!==1)return {ok:false,reason:'Missing or ambiguous card: '+code,cards:[]};
@@ -19,7 +19,8 @@ async function getBattleDeck(userId,deckNo){
    if(!record)return {ok:false,reason:'Invalid season/event for '+code,cards:[]};
    if(identities.has(record.key))return {ok:false,reason:'Duplicate card: '+record.card.name,cards:[]};
    identities.add(record.key);const tier=String(record.card.tier).trim().toLowerCase();
-   if(tier in counts&&++counts[tier]>4)return {ok:false,reason:'Maximum 4 '+tier+' cards per deck.',cards:[]};
+   const limit={legendary:4,epic:4,special:2,mythical:1}[tier];
+   if(limit&&++counts[tier]>limit)return {ok:false,reason:'Maximum '+limit+' '+tier+' cards per deck.',cards:[]};
    const owned={...entry,season:record.season,event:record.event};
    result.push({entry:owned,card:{...record.card,season:record.season,event:record.event},code:entry.code,serial:entry.serial??entry.serialNumber,season:record.season,event:record.event});
  }

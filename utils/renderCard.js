@@ -67,7 +67,7 @@ async function renderCard(
   const artwork = card.rawImage || card.image;
   const tierKey = String(card.tier || "common").trim().toLowerCase();
   const ownedEvent = String(ownedCard?.event || card.event || "").trim();
-  const frameable = card.frameable !== false && !ownedEvent && tierKey !== "mythical";
+  const frameable = card.frameable !== false && !ownedEvent && !["special", "mythical"].includes(tierKey);
 
   const seasonValue = String(
     ownedCard?.season ??
@@ -132,6 +132,7 @@ async function renderCard(
       rare: "#FFD700",
       epic: "#8000FF",
       legendary: "#E53935",
+      special: "#D4AF37",
       mythical: "#000000"
     };
 
@@ -386,6 +387,7 @@ async function renderCard(
     rare:      { x: 180, width: 694, top: 1110, bottom: 1295, name: 68, detail: 38, color: "#FFFFFF" },
     epic:      { x: 175, width: 704, top: 1140, bottom: 1310, name: 66, detail: 36, color: "#FFFFFF" },
     legendary: { x: 185, width: 684, top: 1140, bottom: 1305, name: 68, detail: 38, color: "#FFFFFF" },
+    special: { x: 185, width: 684, top: 1140, bottom: 1305, name: 68, detail: 38, color: "#FFFFFF" },
     mythical:  { x: 185, width: 684, top: 1140, bottom: 1305, name: 68, detail: 38, color: "#FFFFFF" },
     winter:    { x: 205, width: 644, top: 1140, bottom: 1340, name: 74, detail: 42, color: "#FFFFFF" },
     halloween: { x: 205, width: 644, top: 1140, bottom: 1340, name: 74, detail: 42, color: "#FFFFFF" }
@@ -444,7 +446,7 @@ async function renderCard(
   let y = layout.top + (panelHeight - totalHeight) / 2;
   for (const block of [nameBlock, detailBlock]) {
     ctx.font = `700 ${block.size}px Oswald`;
-    const glowName = block === nameBlock && (tier === "legendary" || tier === "mythical" || isHalloween || isWinter);
+    const glowName = block === nameBlock && (tier === "legendary" || tier === "special" || tier === "mythical" || isHalloween || isWinter);
     ctx.shadowColor = glowName ? "rgba(255,255,255,0.95)" : "rgba(0,0,0,0.9)";
     ctx.shadowBlur = glowName ? 14 : 3;
     for (const line of block.lines) {

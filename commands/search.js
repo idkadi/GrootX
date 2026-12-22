@@ -18,6 +18,7 @@ const rarityEmojis = {
   rare: gxEmojis.tiers.rare,
   epic: gxEmojis.tiers.epic,
   legendary: gxEmojis.tiers.legendary,
+  special: gxEmojis.tiers.special,
   mythical: gxEmojis.tiers.mythical
 };
 
@@ -250,7 +251,7 @@ async function run(
             ? eventName(event)
             : card.show || card.appearance || 'Unknown series';
 
-          const tier = normalize(card.tier) === 'mythical' ? gxEmojis.tiers.mythical : compact(event) === 'winter2026'
+          const tier = normalize(card.tier) === 'special' ? gxEmojis.tiers.special : normalize(card.tier) === 'mythical' ? gxEmojis.tiers.mythical : compact(event) === 'winter2026'
             ? '❄️'
             : compact(event) === 'halloween2026'
               ? '🎃'

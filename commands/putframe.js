@@ -139,7 +139,7 @@ module.exports = {
           const eventKey = value => String(value ?? "").trim().toLowerCase();
           const definition = candidates.find(card => eventKey(card.event) === eventKey(owned.event)) ||
             (!owned.event && candidates.length === 1 ? candidates[0] : null);
-          if (!definition || definition.frameable !== true || definition.event || String(definition.tier).toLowerCase() === "mythical") {
+          if (!definition || definition.frameable !== true || definition.event || ["special", "mythical"].includes(String(definition.tier).toLowerCase())) {
             throw new FrameError("❌ This card cannot equip custom frames. Your frame was not consumed.");
           }
 

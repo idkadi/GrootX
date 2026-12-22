@@ -22,6 +22,7 @@ const SEASON_EMOJIS = {
 
 const TIERS = {
   mythical: gxEmojis.tiers.mythical,
+  special: gxEmojis.tiers.special,
   legendary: gxEmojis.tiers.legendary,
   epic: gxEmojis.tiers.epic,
   rare: gxEmojis.tiers.rare,

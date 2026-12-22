@@ -22,6 +22,7 @@ const TIERS = {
   rare: [gxEmojis.tiers.rare, 0xffd700],
   epic: [gxEmojis.tiers.epic, 0x8000ff],
   legendary: [gxEmojis.tiers.legendary, 0xe53935],
+  special: [gxEmojis.tiers.special, 0xd4af37],
   mythical: [gxEmojis.tiers.mythical, 0x000000]
 };
 
@@ -204,7 +205,7 @@ module.exports = {
             : `${limit(card.tier, 50)} default`;
 
       const embed = new EmbedBuilder()
-        .setColor(tier === "mythical" ? 0x000000 : halloween ? 0xf28c28 : color)
+        .setColor(tier === "mythical" ? 0x000000 : tier === "special" ? 0xd4af37 : halloween ? 0xf28c28 : color)
         .setTitle(
           limit(
             `${SEASONS[season]} ${tierEmoji} ` +

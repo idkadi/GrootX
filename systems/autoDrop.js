@@ -47,6 +47,8 @@ const seriesOf = card =>
   String(card.show || card.appearance || '').trim();
 
 function emoji(card) {
+  if (tierOf(card) === 'special') return gxEmojis.tiers.special;
+  if (tierOf(card) === 'mythical') return gxEmojis.tiers.mythical;
   if (card.event) return '❄️';
 
   return {
@@ -55,6 +57,7 @@ function emoji(card) {
     rare: gxEmojis.tiers.rare,
     epic: gxEmojis.tiers.epic,
     legendary: gxEmojis.tiers.legendary,
+  special: gxEmojis.tiers.special,
   mythical: gxEmojis.tiers.mythical
   }[tierOf(card)] || '🎴';
 }
@@ -93,7 +96,7 @@ function rollTier(winterAvailable) {
 
 function pickCards(available, recent) {
   const regular = available.filter(
-    card => !card.event && tierOf(card) !== "mythical"
+    card => !card.event && !["special", "mythical"].includes(tierOf(card))
   );
 
   const winter = activeEvent()

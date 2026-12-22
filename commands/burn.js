@@ -61,7 +61,9 @@ const REWARDS = {
   uncommon: [50, 100, 5, 8],
   rare: [100, 200, 10, 15],
   epic: [250, 500, 15, 25],
-  legendary: [1000, 1500, 50, 100]
+  legendary: [1000, 1500, 50, 100],
+  special: [3000, 4000, 150, 250],
+  mythical: [10000, 12000, 800, 1000]
 };
 
 const VIBRANIUM_EMOJI = gxEmojis.currencies.vibranium;
@@ -71,7 +73,9 @@ const VIBRANIUM_REWARDS = {
   uncommon: [250, 300],
   rare: [300, 500],
   epic: [750, 1000],
-  legendary: [1500, 2000]
+  legendary: [1500, 2000],
+  special: [2000, 2500],
+  mythical: [10000, 12000]
 };
 
 const SHARDS = {
@@ -203,10 +207,8 @@ module.exports = {
 
       const event = clean(entry.event || card?.event);
 
-      // Preserve existing Legendary coin/shard rewards for events.
-      const tier = event
-        ? "legendary"
-        : clean(card?.tier || entry.tier);
+      // Resolve rewards from the catalogue, including converted event cards.
+      const tier = clean(card?.tier || entry.tier);
 
       const reward = REWARDS[tier];
 

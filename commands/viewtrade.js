@@ -17,6 +17,7 @@ const tierEmojis = {
   rare: gxEmojis.tiers.rare,
   epic: gxEmojis.tiers.epic,
   legendary: gxEmojis.tiers.legendary,
+  special: gxEmojis.tiers.special,
   mythical: gxEmojis.tiers.mythical
 };
 

@@ -113,7 +113,7 @@ function pickWithoutRecent(
   const isSameCard = (a, b) => Number(a.id) === Number(b.id);
 
   // Event cards never enter ordinary tier pools.
-  const regularCards = cards.filter(card => !card.event && String(card.tier).toLowerCase() !== "mythical");
+  const regularCards = cards.filter(card => !card.event && !["special", "mythical"].includes(String(card.tier).toLowerCase()));
 
   const pool = rarity === "winter"
     ? (

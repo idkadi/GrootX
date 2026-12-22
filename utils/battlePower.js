@@ -1,8 +1,12 @@
 'use strict';
 const {normalize,getCardMapping}=require('../data/abilityMappings');
-const TIER_POWER={common:1,uncommon:2,rare:3,epic:5,legendary:7};
-const SERIAL_LIMITS={legendary:[25,50,100,200],epic:[50,100,200,300],rare:[100,250,400,600],uncommon:[200,400,600,800],common:[250,500,750,1000]};
-function getBasePower(card={}) { return Number.isFinite(card.power)?card.power:TIER_POWER[String(card.tier??'').trim().toLowerCase()]??1; }
+const TIER_POWER={common:1,uncommon:2,rare:3,epic:5,legendary:7,special:8,mythical:10};
+const SERIAL_LIMITS={special:[25,50,100,200],mythical:[25,50,100,200],legendary:[25,50,100,200],epic:[50,100,200,300],rare:[100,250,400,600],uncommon:[200,400,600,800],common:[250,500,750,1000]};
+function getBasePower(card={}) {
+ const tier=String(card.tier??'').trim().toLowerCase();
+ if(tier==='special'||tier==='mythical')return TIER_POWER[tier];
+ return Number.isFinite(card.power)?card.power:TIER_POWER[tier]??1;
+}
 function getSerialBoost(serial,tier='common') {
  const s=Number(serial),limits=SERIAL_LIMITS[String(tier).toLowerCase()];
  if(!Number.isInteger(s)||s<1||!limits)return 0;
