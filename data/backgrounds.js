@@ -159,7 +159,7 @@ module.exports = [
     {
     id: 27,
     name: "Spider-man: Brand New Day",
-    file: "brandnewday.jpg"
+    file: "brandnewdaybg.jpg"
   },
 
     {

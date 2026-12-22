@@ -204,7 +204,7 @@ const backgrounds = [
     id: 27,
     name: "Spider-man: Brand New Day",
     price: 15000,
-    file: "brandnewday.jpg"
+    file: "brandnewdaybg.jpg"
   },
 
     {
