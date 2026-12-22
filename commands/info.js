@@ -1,3 +1,4 @@
+const { abilityField } = require("../utils/abilityDetails");
 const connectDB = require("../database");
 const { cardStats } = require("../utils/cardStats");
 const gxEmojis = require("../data/emojis");
@@ -295,6 +296,7 @@ async function execute(message, args = []) {
       embed.addFields({ name: "🔢 Current Serial", value: String(stats.currentSerial), inline: true });
       if (showStats) {
         embed.setImage(null).setDescription(null).setFields(
+          abilityField(card),
           { name: "🔢 Serials", value: stats.serials.map(entry => `${entry.serial}. ${entry.owners.length ? entry.owners.map(id => `<@${id}>`).join(" / ") : entry.issued ? "Not currently owned" : "Not issued"}`).join("\n") },
           { name: "🏆 Card Champion", value: [0,1,2].map(i => `${i+1}. ${stats.champions[i] ? `<@${stats.champions[i][0]}> (${stats.champions[i][1]} cards)` : "—"}`).join("\n") }
         );

@@ -81,8 +81,9 @@ test('view switches between minimal card and paginated history; unrelated users 
  assert.equal(sent.initial.embeds[0].data.fields,undefined);assert.match(sent.initial.embeds[0].data.description,/Series:/);assert.ok(!sent.initial.embeds[0].data.description.includes('Claimed'));
  const denied=click('view_toggle','other');await sent.handlers.collect(denied);assert.ok(denied.denied);
  await sent.handlers.collect(click('view_toggle'));assert.match(sent.edits.at(-1).embeds[0].data.title,/Stats/);
- assert.match(sent.edits.at(-1).embeds[0].data.fields[2].value,/1\. <@owner0>/);
- await sent.handlers.collect(click('view_next'));assert.match(sent.edits.at(-1).embeds[0].data.fields[2].value,/6\. <@owner5>/);
+ assert.equal(sent.edits.at(-1).embeds[0].data.fields.find(f=>f.name==='⚡ Ability').value,'No ability assigned.');
+ assert.match(sent.edits.at(-1).embeds[0].data.fields.find(f=>f.name.includes('Ownership')).value,/1\. <@owner0>/);
+ await sent.handlers.collect(click('view_next'));assert.match(sent.edits.at(-1).embeds[0].data.fields.find(f=>f.name.includes('Ownership')).value,/6\. <@owner5>/);
  await sent.handlers.collect(click('view_toggle'));assert.match(sent.edits.at(-1).embeds[0].data.image,/view-card/);
 });
 test('profilepage saves only an owned valid page and supports clear',async()=>{
@@ -116,7 +117,7 @@ test('info compact picker and Stats use numbered Card Champion / Serials section
  assert.ok(sent.initial.embeds[0].data.fields.some(f=>f.name.includes('Current Serial')));
  await sent.handlers.collect({...click('info_stats'),async editReply(p){sent.edits.push(p);}});
  const fields=sent.edits.at(-1).embeds[0].data.fields;
- assert.equal(fields[0].name,'🔢 Serials');assert.equal(fields[1].name,'🏆 Card Champion');assert.match(fields[1].value,/1\. —\n2\. —\n3\. —/);
+ assert.equal(fields[0].name,'⚡ Ability');assert.equal(fields[1].name,'🔢 Serials');assert.equal(fields[2].name,'🏆 Card Champion');assert.match(fields[2].value,/1\. —\n2\. —\n3\. —/);
  const picker=menu();await load('commands/info.js').execute(message(picker),['Spider-Man']);
  assert.equal(picker.initial.embeds[0].data.description,'Select a card variant below.');
  assert.ok(picker.initial.components[0].components[0].data.options.length<=8);
@@ -155,4 +156,14 @@ test('series command advances eight-card pages and supplies live owned copies to
  await act('series_next');assert.equal(calls[1].page,1);
  await act('series_prev');assert.equal(calls[2].page,0);
  assert.equal(sent.edits.at(-1).embeds[0].data.title,undefined); // no per-card header in grid mode
+});
+
+test('Ability display follows battle mappings and covers every named ability without inventing Special/Mythical assignments',()=>{
+ const {abilityField,descriptions}=require('../utils/abilityDetails');
+ const {names}=require('../utils/abilityNames');
+ assert.deepEqual(Object.keys(descriptions).sort(),Object.keys(names).sort());
+ for(const text of Object.values(descriptions))assert.ok(text.length>10&&text.length<900);
+ assert.match(abilityField({name:'Tony Stark',tier:'legendary'}).value,/Armored Alliance/);
+ assert.match(abilityField({name:'Tony Stark',tier:'legendary'}).value,/random revealed enemy card/);
+ for(const tier of ['common','special','mythical'])assert.equal(abilityField({name:'Iron Man',tier}).value,'No ability assigned.');
 });

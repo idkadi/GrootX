@@ -1,3 +1,4 @@
+const { abilityField } = require("../utils/abilityDetails");
 const { AttachmentBuilder, EmbedBuilder, SlashCommandBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const connectDB = require('../database');
 const renderCard = require('../utils/renderCard');
@@ -34,6 +35,7 @@ async function execute(message, args = []) {
     const tier=String(card.tier).toLowerCase(), energy=['legendary','special','mythical'].includes(tier)?3:tier==='epic'?2:1;
     embed.setTitle(`${safe(card.name)} • Stats`).addFields(
      {name:'Battle',value:`Power: **${getBasePower(card)}** • Energy: **${energy}** • Serial bonus: **+${getSerialBoost(serial,tier)}**`},
+     abilityField(card),
      {name:'Origin',value:`Dropped by: ${person(owned.droppedBy)}\nClaimed by: ${person(owned.claimedBy)}\nServer: ${safe(owned.server?.name || 'Unknown — legacy card')}${owned.server?.id ? ` (${owned.server.id})` : ''}\nObtained through: ${safe(owned.obtainedThrough || owned.source || 'Unknown')}\nObtained at: ${time(owned.obtainedAt)}`},
      {name:owned.ownershipHistoryComplete?'Ownership history':'Recorded ownership history • earlier owners unknown',value:recordedHistory(owned).slice(page*5,page*5+5).map((entry,i)=>`${page*5+i+1}. ${person(entry.owner)}\n${safe(entry.method)} • ${time(entry.receivedAt)}`).join('\n\n').slice(0,1024)||'No history'}
     ).setFooter({text:`History page ${page+1}/${Math.max(1,Math.ceil(recordedHistory(owned).length/5))}`});
