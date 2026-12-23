@@ -1,3 +1,4 @@
+const { recordQuest } = require("../utils/mythicalQuest");
 const { SlashCommandBuilder } = require("discord.js");
 const { randomUUID } = require("crypto");
 const connectDB = require("../database");
@@ -110,12 +111,13 @@ module.exports = {
       }
 
       try {
-        await albums.insertOne({
-          userId,
-          id: randomUUID(),
-          name: albumName,
-          pages: []
-        });
+        const session = db.client.startSession();
+        try {
+          await session.withTransaction(async () => {
+            const created = await albums.insertOne({ userId, id: randomUUID(), name: albumName, pages: [] }, { session });
+            await recordQuest(db, userId, "albums", String(created.insertedId), { session });
+          });
+        } finally { await session.endSession(); }
       } catch (error) {
         // Restore the consumed item if album creation fails.
         try {

@@ -1,3 +1,4 @@
+const { recordQuest } = require("../utils/mythicalQuest");
 const fs = require("fs");
 const path = require("path");
 const { SlashCommandBuilder } = require("discord.js");
@@ -246,6 +247,7 @@ module.exports = {
               "❌ This card changed. Please try again."
             );
           }
+          await recordQuest(db, userId, "frames", String(item._id), { session });
         },
         {
           readConcern: { level: "snapshot" },

@@ -1,3 +1,4 @@
+const { recordQuestSafe } = require("../utils/mythicalQuest");
 const { newCardHistory } = require("../utils/cardHistory");
 const gxEmojis = require("../data/emojis");
 const cards = require("../data/season1");
@@ -561,6 +562,8 @@ module.exports = {
         ],
         components: [row]
       });
+
+      await recordQuestSafe(db, message.author.id, "drops", dropMessage.id);
 
       console.log("[DROP] ✅ Drop sent");
 

@@ -5,6 +5,7 @@ const path = require("path");
 const { AsyncLocalStorage } = require("node:async_hooks");
 
 const connectDB = require("./database");
+const { initMythicalQuest } = require("./utils/mythicalQuest");
 const cards = require("./data/season1");
 const SEASON = 1;
 
@@ -714,7 +715,10 @@ async function startReminderChecker(client) {
           );
 
           await user.send(
-            `🔔 Your **${reminder.type}** cooldown is over!`
+            reminder.type === "vote"
+              ? `🗳️ You can vote for **GrootX** again!\n\n` +
+                `[Vote on Top.gg](https://top.gg/bot/${client.user.id}/vote)`
+              : `🔔 Your **${reminder.type}** cooldown is over!`
           );
 
           if (
@@ -849,7 +853,8 @@ function findCommand(commandName) {
 // ==========================================
 
 client.once("clientReady", async () => {
-  await connectDB();
+  const questDB = await connectDB();
+  await initMythicalQuest(questDB);
 
   debutCommand();
   void backfillWelcomeMessages();

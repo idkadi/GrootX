@@ -1,3 +1,4 @@
+const { recordQuestSafe } = require("../utils/mythicalQuest");
 const {
   ActionRowBuilder,
   ButtonBuilder,
@@ -472,6 +473,9 @@ async function finishBattle(client, battle, winnerId, reason = "") {
     let rankedText = "";
 
     try {
+      if (winnerId !== loserId) {
+        await recordQuestSafe(await connectDB(), winnerId, "wins", `${battle.id}:${battle.messageId}`, { opponentId: loserId });
+      }
       const ranked = await updateRanked(winnerId, loserId, { client, channel, guild: channel.guild });
 
       rankedText =

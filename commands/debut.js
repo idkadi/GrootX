@@ -1,3 +1,4 @@
+const { recordQuest, oldEnough } = require("../utils/mythicalQuest");
 const { newCardHistory } = require("../utils/cardHistory");
 const gxEmojis = require("../data/emojis");
 const {
@@ -559,6 +560,11 @@ async function finish(
 
       if (updated.modifiedCount !== 1) {
         problem("SESSION_EXPIRED");
+      }
+      // Referral is counted only after the new player completes debut.
+      // The referee's Discord snowflake gives a verifiable account creation time.
+      if (owner && oldEnough(userId, now)) {
+        await recordQuest(db, owner.userId, "referrals", userId, { session, occurredAt: now });
       }
 
       return {

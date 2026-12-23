@@ -1,3 +1,4 @@
+const { recordQuest } = require("../utils/mythicalQuest");
 const { newCardHistory } = require("../utils/cardHistory");
 const gxEmojis = require("../data/emojis");
 const fs = require('fs');
@@ -377,6 +378,7 @@ async function execute(source) {
               { session }
             );
 
+            await recordQuest(db, userId, "snaps", code, { session });
             reward = { code, serial };
           });
 

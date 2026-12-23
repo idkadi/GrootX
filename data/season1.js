@@ -10469,13 +10469,13 @@ module.exports = [
 
    {
     "id": 990,
-    "name": "Nathaneil Barton",
+    "name": "Nathaniel Barton",
     "aka": [],
     "tier": "common",
     "event": null,
     "appearance": "Hawkeye",
     "frameable": true,
-    "image": "raw/nathaneilhawk.png"
+    "image": "raw/nathanielhawk.png"
   },
 
    {

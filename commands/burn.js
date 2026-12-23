@@ -1,3 +1,4 @@
+const { recordQuest } = require("../utils/mythicalQuest");
 const gxEmojis = require("../data/emojis");
 const fs = require("fs");
 const path = require("path");
@@ -397,6 +398,8 @@ module.exports = {
               if (!removed.deletedCount) {
                 throw new Error("CARD_CHANGED");
               }
+
+              await recordQuest(db, userId, "burns", String(entry._id), { session });
 
               await db.collection("balances").updateOne(
                 { userId },

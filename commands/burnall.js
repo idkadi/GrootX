@@ -1,3 +1,4 @@
+const { recordQuest } = require("../utils/mythicalQuest");
 const gxEmojis = require("../data/emojis");
 const fs = require("fs");
 const path = require("path");
@@ -419,6 +420,7 @@ module.exports = {
                   (totalShards[type] || 0) +
                   random(range[2], range[3]);
 
+                await recordQuest(db, userId, "burns", String(entry._id), { session });
                 burned.push(entry);
               }
 
