@@ -5,6 +5,7 @@ const path = require("path");
 const { AsyncLocalStorage } = require("node:async_hooks");
 
 const connectDB = require("./database");
+const queueGalaInvite = require("./systems/galaInvite")(connectDB);
 const { initMythicalQuest } = require("./utils/mythicalQuest");
 const cards = require("./data/season1");
 const SEASON = 1;
@@ -959,6 +960,10 @@ client.on("messageCreate", async message => {
       ? findCommand(commandName)
       : null;
 
+    if (command || (!commandName && mentionRegex.test(content))) {
+      void queueGalaInvite(message.author);
+    }
+
     if (
       !allowed &&
       command?.name !== "debut"
@@ -1033,6 +1038,10 @@ client.on("interactionCreate", async interaction => {
         interaction.user.id,
         interaction.user
       );
+
+      if (interaction.isMessageComponent() || interaction.isModalSubmit()) {
+        void queueGalaInvite(interaction.user);
+      }
     }
 
     if (interaction.isChatInputCommand()) {
@@ -1042,6 +1051,10 @@ client.on("interactionCreate", async interaction => {
 
       // Acknowledge before database and image work.
       await interaction.deferReply();
+
+      if (command) {
+        void queueGalaInvite(interaction.user);
+      }
 
       // Support older handlers that call reply() directly.
       const initialReply =
