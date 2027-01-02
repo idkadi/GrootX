@@ -120,8 +120,7 @@ module.exports = {
                 : "⚠️ This frame is unavailable for purchase.\n\n"
             ) +
             "Buying gives you a unique 6-character frame code.\n" +
-            "Apply it using `!putframe cardcode framecode`.\n" +
-            "Once applied, the updated card renderer shows it on card previews, albums and trades."
+            "Apply it using `!putframe cardcode framecode`.\n"
           )
           .setFooter({
             text: `Frame ${index + 1}/${frames.length}`

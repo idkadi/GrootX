@@ -10475,7 +10475,7 @@ module.exports = [
     "event": null,
     "appearance": "Hawkeye",
     "frameable": true,
-    "image": "raw/nathanielhawk.png"
+    "image": "raw/nathaneilhawk.png"
   },
 
    {
@@ -10578,7 +10578,92 @@ module.exports = [
   image: "raw/limited/captain.png",
   preRendered: true,
   acquisition: "giveaway"
-}
+},
+
+{
+  id: 999, 
+  name: "Venom",
+  aka: [],
+  tier: "mythical",
+  event: null,
+  appearance: "The X",
+  frameable: false,
+  image: "raw/limited/venom.png",
+  preRendered: true,
+  acquisition: "giveaway"
+},
+
+{
+  id: 1000, 
+  name: "Hawkeye",
+  aka: [],
+  tier: "mythical",
+  event: null,
+  appearance: "The X",
+  frameable: false,
+  image: "raw/limited/hawkeye.png",
+  preRendered: true,
+  acquisition: "giveaway"
+},
+
+{
+  id: 1001, 
+  name: "Black Widow",
+  aka: [],
+  tier: "mythical",
+  event: null,
+  appearance: "The X",
+  frameable: false,
+  image: "raw/limited/blackwidow.png",
+  preRendered: true,
+  acquisition: "giveaway"
+},
+
+{
+  id: 1002, 
+  name: "Punisher",
+  aka: [],
+  tier: "mythical",
+  event: null,
+  appearance: "The X",
+  frameable: false,
+  image: "raw/limited/punisher.png",
+  preRendered: true,
+  acquisition: "giveaway"
+},
+
+{
+  id: 1003, 
+  name: "Daredevil",
+  aka: [],
+  tier: "mythical",
+  event: null,
+  appearance: "The X",
+  frameable: false,
+  image: "raw/limited/daredevil.png",
+  preRendered: true,
+  acquisition: "giveaway"
+},
+
+{
+  id: 1004, 
+  name: "StanLee",
+  aka: [],
+  tier: "mythical",
+  event: null,
+  appearance: "StanLee",
+  frameable: false,
+  image: "raw/limited/stanlee.png",
+  preRendered: true,
+  acquisition: "giveaway"
+},
+
+
+
+
+
+
+
 
 
 

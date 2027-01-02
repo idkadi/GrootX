@@ -162,4 +162,56 @@ module.exports = [
   }
 },
 
+  {
+    id: 20,
+    name: "Gambit",
+    image: "images/frames/gambit.png",
+    currency: "coins",
+    price: 15000,
+    textLayout: {
+      x: 267, width: 520, top: 1089, bottom: 1281, name: 64, detail: 30, color: "#FFFFFF",
+      nameBox: { x: 267, width: 520, top: 1096, bottom: 1206, size: 64, minSize: 24, maxLines: 2, color: "#FFFFFF" },
+      detailBox: { x: 190, width: 500, top: 1235, bottom: 1265, size: 24, minSize: 18, color: "#FFFFFF" },
+      serialBox: { x: 754, width: 136, top: 1235, bottom: 1265, size: 24, minSize: 18, color: "#FFFFFF" }
+    }
+  },
+  {
+    id: 21,
+    name: "Thunderbolts*",
+    image: "images/frames/thunderbolts.png",
+    currency: "coins",
+    price: 15000,
+    textLayout: {
+      x: 190, width: 674, top: 1089, bottom: 1281, name: 64, detail: 30, color: "#FFFFFF",
+      nameBox: { x: 190, width: 674, top: 1096, bottom: 1206, size: 64, minSize: 24, maxLines: 2, color: "#FFFFFF" },
+      detailBox: { x: 170, width: 714, top: 1252, bottom: 1292, size: 30, minSize: 18, color: "#FFFFFF" },
+      serialBox: { x: 170, width: 714, top: 1300, bottom: 1340, size: 28, minSize: 18, color: "#FFFFFF" }
+    }
+  },
+  {
+    id: 22,
+    name: "Cyclops",
+    image: "images/frames/cyclops.png",
+    currency: "coins",
+    price: 15000,
+    textLayout: {
+      x: 234, width: 586, top: 1089, bottom: 1281, name: 64, detail: 30, color: "#FFFFFF",
+      nameBox: { x: 234, width: 586, top: 1096, bottom: 1206, size: 64, minSize: 24, maxLines: 2, color: "#FFFFFF" },
+      detailBox: { x: 170, width: 714, top: 1252, bottom: 1292, size: 30, minSize: 18, color: "#FFFFFF" },
+      serialBox: { x: 170, width: 714, top: 1300, bottom: 1340, size: 28, minSize: 18, color: "#FFFFFF" }
+    }
+  },
+  {
+    id: 23,
+    name: "X-Men",
+    image: "images/frames/xmen.png",
+    currency: "coins",
+    price: 15000,
+    textLayout: {
+      x: 190, width: 674, top: 1089, bottom: 1281, name: 64, detail: 30, color: "#FFFFFF",
+      nameBox: { x: 190, width: 674, top: 1096, bottom: 1206, size: 64, minSize: 24, maxLines: 2, color: "#FFFFFF" },
+      detailBox: { x: 170, width: 714, top: 1252, bottom: 1292, size: 30, minSize: 18, color: "#FFFFFF" },
+      serialBox: { x: 170, width: 714, top: 1300, bottom: 1340, size: 28, minSize: 18, color: "#FFFFFF" }
+    }
+  },
 ];
